@@ -4,7 +4,7 @@
 #
 #   srun --pty /bin/bash
 #   cd /scratch/$USER/llms-in-healtcare-NLP2026-Final-Project
-#   module load python/3.11        # or whatever `module avail python` offers, needs >= 3.10
+#   module load python/3.13.5      # the only Python module on Explorer
 #   bash scripts/setup_cluster.sh
 #   exit                           # give the node back
 #
@@ -35,8 +35,10 @@ pip install --quiet --upgrade pip
 if ! python -c "import torch, sys; a = torch.cuda.get_arch_list(); sys.exit(not ('sm_60' in a and 'sm_70' in a))" 2>/dev/null; then
     pip install --upgrade --force-reinstall torch --index-url https://download.pytorch.org/whl/cu126
 fi
-# transformers pinned to the version the encoder was developed on
-pip install --quiet -r requirements.txt "transformers==5.23.0" requests tqdm
+# Only what the encoder needs. The full requirements.txt pins numpy<2, which has no
+# wheels for the cluster's Python 3.13 and would try to compile from source.
+# transformers pinned to the version the encoder was developed on.
+pip install --quiet "transformers==5.23.0" numpy pandas pyarrow requests tqdm
 
 mkdir -p logs "$HF_HOME"
 
