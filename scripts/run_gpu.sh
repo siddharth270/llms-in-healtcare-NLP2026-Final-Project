@@ -6,15 +6,36 @@
 #SBATCH --mem=32G
 #SBATCH --time=02:00:00
 #SBATCH --output=logs/%x_%j.out
-# logs/ must exist before sbatch, or Slurm cannot open the output file and the job dies silently
 #
-#   sbatch scripts/run_gpu.sh encoder.train --target hard --epochs 1
-#   sbatch scripts/run_gpu.sh encoder.predict checkpoints/encoder/full_hard_s1
+# Submit with scripts/submit.sh, which creates logs/ and picks the GPU. Slurm cannot
+# open the output file if logs/ is missing, and then the job dies with no log.
+#
+# Shortly before the time limit, training saves a resume checkpoint and stops. Submit
+# the same command again to continue from it. Nothing is resubmitted automatically.
 
-cd /scratch/$USER/llms-in-healtcare-NLP2026-Final-Project
+cd "$SLURM_SUBMIT_DIR"
 source .venv/bin/activate
-set -euo pipefail                  # after activate, which touches unset variables
-export HF_HOME=/scratch/$USER/hf_cache
-nvidia-smi --query-gpu=name,memory.total --format=csv
+set -uo pipefail                   # after activate, which touches unset variables; no -e, we need the exit code
+
+export HF_HOME=${HF_HOME:-/scratch/$USER/hf_cache}
+export HF_HUB_OFFLINE=1            # compute nodes may have no internet; setup_cluster.sh cached the model
+export PYTHONUNBUFFERED=1
+export TOKENIZERS_PARALLELISM=false
+
+echo "job $SLURM_JOB_ID on $(hostname): python -m $*"
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+
+# Stop training STOP_MARGIN_MIN before the limit, leaving room for the checkpoint and a val pass
+end=$(squeue -h -j "$SLURM_JOB_ID" -o %e)
+if end_s=$(date -d "$end" +%s 2>/dev/null); then
+    export JOB_STOP_AT=$((end_s - ${STOP_MARGIN_MIN:-20} * 60))
+    echo "time limit at $end; training stops by $(date -d @"$JOB_STOP_AT" +%T)"
+fi
 
 python -m "$@"
+code=$?
+
+if [ $code -eq 3 ]; then
+    echo "Stopped before the time limit with a checkpoint saved. Submit the same command again to continue."
+fi
+exit $code
