@@ -14,6 +14,8 @@
 # the same command again to continue from it. Nothing is resubmitted automatically.
 
 cd "$SLURM_SUBMIT_DIR"
+# the venv's python links against this module's libpython, and batch jobs start without it
+module load "${PY_MODULE:-python/3.13.5}"
 source .venv/bin/activate
 set -uo pipefail                   # after activate, which touches unset variables; no -e, we need the exit code
 
@@ -24,6 +26,7 @@ export TOKENIZERS_PARALLELISM=false
 
 echo "job $SLURM_JOB_ID on $(hostname): python -m $*"
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+python -c "import torch; assert torch.cuda.is_available(), 'torch cannot see the GPU'; print('torch', torch.__version__, 'sees', torch.cuda.get_device_name())" || exit 1
 
 # Stop training STOP_MARGIN_MIN before the limit, leaving room for the checkpoint and a val pass
 end=$(squeue -h -j "$SLURM_JOB_ID" -o %e)
