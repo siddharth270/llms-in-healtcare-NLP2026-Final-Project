@@ -1,3 +1,28 @@
+"""Open-weight judge: scores HealthBench rubric criteria with a Hugging Face model.
+
+Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
+Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
+
+For every (conversation, response, criterion) row of the chosen split, this script
+builds the HealthBench grader prompt (plain, chain-of-thought or few-shot), runs it
+through a model such as Qwen/Qwen3-1.7B, Qwen/Qwen3-8B or google/medgemma-4b-it, and
+compares the probability of " true" with " false" after the prefilled
+"criteria_met": to get p_met, the probability that the criterion is met. Runs save
+every row as they go, so an interrupted run resumes where it stopped.
+
+Needs: data/processed/meta_eval.parquet (data/download.py, data/build_dataset.py)
+and a copy of openai/simple-evals next to the repo (or --simple-evals-path).
+
+Output (under --results-dir, default results/):
+  <run-name>/config.json, rows.jsonl, predictions.csv   one folder per run
+  preds_<model>_<prompt>.parquet    only for the full test split (4,438 rows)
+It also prints macro-F1 against the physicians (eval/metrics.py).
+
+Pipeline position: baseline stage. The preds_*.parquet files are rescored with
+score_preds.py and go into the baseline results table. The Colab and Kaggle
+notebooks that ran it are in open_judges/notebooks/.
+"""
+
 from __future__ import annotations
 
 import argparse

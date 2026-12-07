@@ -1,3 +1,31 @@
+"""DeepSeek API judge for HealthBench (the API baseline).
+
+Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
+Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
+
+Sends each (conversation, response, criterion) row of the chosen split to the
+DeepSeek chat API with the HealthBench grader prompt from openai/simple-evals
+(temperature 0, non-thinking model) and records whether the criterion was judged
+met. The judge returns a verdict only, so p_met is 0 or 1. Calls are cached and
+retried on transient errors, and nothing is sent until the cost estimate has been
+confirmed with --confirm-cost.
+
+Needs: DEEPSEEK_API_KEY in the environment or in the project .env file (never
+committed), data/processed/meta_eval.parquet, and a copy of openai/simple-evals
+next to the repo (or --simple-evals-path).
+
+Output (under results/):
+  <run-name>/predictions.csv   p_met and met / not_met per row
+  <run-name>/cost_log.csv      tokens, latency and dollar cost per call
+  preds_api_deepseek.parquet   only for the full test split (4,438 rows)
+  cache/api_judge.sqlite3      response cache (not committed)
+It also prints parse failures, total cost and macro-F1 against the physicians.
+
+Pipeline position: API reference judge in the baseline stage, run after
+data/download.py and data/build_dataset.py. Its parquet is rescored with
+score_preds.py and compared with the open-weight judges.
+"""
+
 from __future__ import annotations
 
 import argparse

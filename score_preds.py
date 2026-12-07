@@ -1,3 +1,23 @@
+"""Rescore saved test-split predictions without rerunning any model.
+
+Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
+Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
+
+Reads one or more prediction parquet files (columns completion_id, criterion,
+p_met), lines them up with the 4,438 test rows, and prints the distinct and mean
+p_met, the share predicted met, and the macro-F1 report against the physicians
+(overall, per theme, per axis) from eval/metrics.py.
+
+Usage:
+  python score_preds.py results/preds_qwen3-8b_fewshot.parquet [more files]
+Redirect the output to a file to keep it, for example > scores.txt.
+
+Output: printed report only; no files are written.
+
+Pipeline position: final scoring step, run after the judges (open_judges/open_judge.py,
+API Judge/api_judge.py) have written their preds_*.parquet files. No GPU needed.
+"""
+
 import sys
 from pathlib import Path
 
