@@ -109,7 +109,7 @@ def main() -> None:
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    use_bf16 = device == "cuda" and torch.cuda.is_bf16_supported()
+    use_bf16 = device == "cuda" and torch.cuda.get_device_capability()[0] >= 8
     ctx = (torch.autocast(device_type="cuda", dtype=torch.bfloat16)
            if use_bf16 else contextlib.nullcontext())
     print(f"device {device}, bf16 {use_bf16}")

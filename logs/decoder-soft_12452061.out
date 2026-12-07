@@ -1,0 +1,239 @@
+job 12452061 on d1004
+name, memory.total [MiB], driver_version
+Tesla V100-SXM2-32GB, 32768 MiB, 545.23.08
+torch 2.14.0+cu126 sees Tesla V100-SXM2-32GB
+device cuda, bf16 False
+train rows 20,641; 37.8% of inputs hit the 1024-token cap
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:  41%|████      | 61/148 [00:00<00:00, 599.75it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1234.41it/s]
+[transformers] [1mGPT2ForSequenceClassification LOAD REPORT[0m from: gpt2
+Key          | Status  | 
+-------------+---------+-
+score.weight | MISSING | 
+
+Notes:
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+trainable params: 2,360,064 || all params: 126,800,640 || trainable%: 1.8612
+epoch 1 step 1/1938  loss 0.9195
+epoch 1 step 10/1938  loss 0.6041
+epoch 1 step 20/1938  loss 1.3542
+epoch 1 step 30/1938  loss 0.8822
+epoch 1 step 40/1938  loss 0.7823
+epoch 1 step 50/1938  loss 0.7049
+epoch 1 step 60/1938  loss 0.5528
+epoch 1 step 70/1938  loss 0.5519
+epoch 1 step 80/1938  loss 0.6370
+epoch 1 step 90/1938  loss 0.4440
+epoch 1 step 100/1938  loss 0.6392
+epoch 1 step 110/1938  loss 0.5481
+epoch 1 step 120/1938  loss 0.6117
+epoch 1 step 130/1938  loss 0.5777
+epoch 1 step 140/1938  loss 0.6295
+epoch 1 step 150/1938  loss 0.4912
+epoch 1 step 160/1938  loss 0.6614
+epoch 1 step 170/1938  loss 0.4300
+epoch 1 step 180/1938  loss 0.5263
+epoch 1 step 190/1938  loss 0.5573
+epoch 1 step 200/1938  loss 0.4435
+epoch 1 step 210/1938  loss 0.5442
+epoch 1 step 220/1938  loss 0.5896
+epoch 1 step 230/1938  loss 0.4384
+epoch 1 step 240/1938  loss 0.5067
+epoch 1 step 250/1938  loss 0.4237
+epoch 1 step 260/1938  loss 0.5304
+epoch 1 step 270/1938  loss 0.5409
+epoch 1 step 280/1938  loss 0.4569
+epoch 1 step 290/1938  loss 0.4652
+epoch 1 step 300/1938  loss 0.5688
+epoch 1 step 310/1938  loss 0.5371
+epoch 1 step 320/1938  loss 0.4557
+epoch 1 step 330/1938  loss 0.4485
+epoch 1 step 340/1938  loss 0.5291
+epoch 1 step 350/1938  loss 0.5220
+epoch 1 step 360/1938  loss 0.4902
+epoch 1 step 370/1938  loss 0.6104
+epoch 1 step 380/1938  loss 0.4063
+epoch 1 step 390/1938  loss 0.4737
+epoch 1 step 400/1938  loss 0.4703
+epoch 1 step 410/1938  loss 0.5958
+epoch 1 step 420/1938  loss 0.4474
+epoch 1 step 430/1938  loss 0.5967
+epoch 1 step 440/1938  loss 0.5516
+epoch 1 step 450/1938  loss 0.5157
+epoch 1 step 460/1938  loss 0.5711
+epoch 1 step 470/1938  loss 0.5319
+epoch 1 step 480/1938  loss 0.5084
+epoch 1 step 490/1938  loss 0.6556
+epoch 1 step 500/1938  loss 0.4639
+epoch 1 step 510/1938  loss 0.6579
+epoch 1 step 520/1938  loss 0.4642
+epoch 1 step 530/1938  loss 0.5794
+epoch 1 step 540/1938  loss 0.4142
+epoch 1 step 550/1938  loss 0.4994
+epoch 1 step 560/1938  loss 0.5732
+epoch 1 step 570/1938  loss 0.4046
+epoch 1 step 580/1938  loss 0.5041
+epoch 1 step 590/1938  loss 0.5660
+epoch 1 step 600/1938  loss 0.4267
+epoch 1 step 610/1938  loss 0.5697
+epoch 1 step 620/1938  loss 0.3606
+epoch 1 step 630/1938  loss 0.4824
+epoch 1 step 640/1938  loss 0.5404
+[W1206 14:30:36.173130703 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 178257920 bytes (free: 12124160, total: 34079899648).
+>> epoch 1: val balanced F1 0.639 at threshold 0.71
+epoch 2 step 650/1938  loss 0.5137
+epoch 2 step 660/1938  loss 0.4571
+epoch 2 step 670/1938  loss 0.4834
+epoch 2 step 680/1938  loss 0.5096
+epoch 2 step 690/1938  loss 0.4506
+epoch 2 step 700/1938  loss 0.4146
+epoch 2 step 710/1938  loss 0.6094
+epoch 2 step 720/1938  loss 0.5802
+epoch 2 step 730/1938  loss 0.5017
+epoch 2 step 740/1938  loss 0.5355
+epoch 2 step 750/1938  loss 0.3899
+epoch 2 step 760/1938  loss 0.4277
+epoch 2 step 770/1938  loss 0.3852
+epoch 2 step 780/1938  loss 0.4960
+epoch 2 step 790/1938  loss 0.5271
+epoch 2 step 800/1938  loss 0.5349
+epoch 2 step 810/1938  loss 0.5655
+epoch 2 step 820/1938  loss 0.4819
+epoch 2 step 830/1938  loss 0.5151
+epoch 2 step 840/1938  loss 0.4314
+epoch 2 step 850/1938  loss 0.4728
+epoch 2 step 860/1938  loss 0.5924
+epoch 2 step 870/1938  loss 0.4037
+epoch 2 step 880/1938  loss 0.5145
+epoch 2 step 890/1938  loss 0.6097
+epoch 2 step 900/1938  loss 0.3961
+epoch 2 step 910/1938  loss 0.3872
+epoch 2 step 920/1938  loss 0.5004
+epoch 2 step 930/1938  loss 0.5194
+epoch 2 step 940/1938  loss 0.4781
+epoch 2 step 950/1938  loss 0.4575
+epoch 2 step 960/1938  loss 0.5017
+epoch 2 step 970/1938  loss 0.4566
+epoch 2 step 980/1938  loss 0.5615
+epoch 2 step 990/1938  loss 0.2794
+epoch 2 step 1000/1938  loss 0.5193
+epoch 2 step 1010/1938  loss 0.5140
+epoch 2 step 1020/1938  loss 0.4386
+epoch 2 step 1030/1938  loss 0.4466
+epoch 2 step 1040/1938  loss 0.6078
+epoch 2 step 1050/1938  loss 0.4278
+epoch 2 step 1060/1938  loss 0.4989
+epoch 2 step 1070/1938  loss 0.5124
+epoch 2 step 1080/1938  loss 0.3978
+epoch 2 step 1090/1938  loss 0.4892
+epoch 2 step 1100/1938  loss 0.5137
+epoch 2 step 1110/1938  loss 0.4756
+epoch 2 step 1120/1938  loss 0.4371
+epoch 2 step 1130/1938  loss 0.5665
+epoch 2 step 1140/1938  loss 0.4089
+epoch 2 step 1150/1938  loss 0.4836
+epoch 2 step 1160/1938  loss 0.5968
+epoch 2 step 1170/1938  loss 0.5996
+epoch 2 step 1180/1938  loss 0.4858
+epoch 2 step 1190/1938  loss 0.5897
+epoch 2 step 1200/1938  loss 0.5030
+epoch 2 step 1210/1938  loss 0.5307
+epoch 2 step 1220/1938  loss 0.4139
+epoch 2 step 1230/1938  loss 0.4693
+epoch 2 step 1240/1938  loss 0.3070
+epoch 2 step 1250/1938  loss 0.5358
+epoch 2 step 1260/1938  loss 0.4203
+epoch 2 step 1270/1938  loss 0.5534
+epoch 2 step 1280/1938  loss 0.4783
+epoch 2 step 1290/1938  loss 0.6843
+>> epoch 2: val balanced F1 0.653 at threshold 0.76
+epoch 3 step 1300/1938  loss 0.5284
+epoch 3 step 1310/1938  loss 0.4915
+epoch 3 step 1320/1938  loss 0.2653
+epoch 3 step 1330/1938  loss 0.2892
+epoch 3 step 1340/1938  loss 0.4387
+epoch 3 step 1350/1938  loss 0.5311
+epoch 3 step 1360/1938  loss 0.4938
+epoch 3 step 1370/1938  loss 0.4247
+epoch 3 step 1380/1938  loss 0.3767
+epoch 3 step 1390/1938  loss 0.4151
+epoch 3 step 1400/1938  loss 0.3517
+epoch 3 step 1410/1938  loss 0.4223
+epoch 3 step 1420/1938  loss 0.4816
+epoch 3 step 1430/1938  loss 0.3742
+epoch 3 step 1440/1938  loss 0.4405
+epoch 3 step 1450/1938  loss 0.4377
+epoch 3 step 1460/1938  loss 0.4016
+epoch 3 step 1470/1938  loss 0.4610
+epoch 3 step 1480/1938  loss 0.5064
+epoch 3 step 1490/1938  loss 0.4913
+epoch 3 step 1500/1938  loss 0.3527
+epoch 3 step 1510/1938  loss 0.4831
+epoch 3 step 1520/1938  loss 0.3471
+epoch 3 step 1530/1938  loss 0.4206
+epoch 3 step 1540/1938  loss 0.4407
+epoch 3 step 1550/1938  loss 0.6072
+epoch 3 step 1560/1938  loss 0.5263
+epoch 3 step 1570/1938  loss 0.4162
+epoch 3 step 1580/1938  loss 0.4598
+epoch 3 step 1590/1938  loss 0.3760
+epoch 3 step 1600/1938  loss 0.4988
+epoch 3 step 1610/1938  loss 0.4557
+epoch 3 step 1620/1938  loss 0.6002
+epoch 3 step 1630/1938  loss 0.5397
+epoch 3 step 1640/1938  loss 0.4666
+epoch 3 step 1650/1938  loss 0.5370
+epoch 3 step 1660/1938  loss 0.6085
+epoch 3 step 1670/1938  loss 0.6218
+epoch 3 step 1680/1938  loss 0.4886
+epoch 3 step 1690/1938  loss 0.6153
+epoch 3 step 1700/1938  loss 0.4741
+epoch 3 step 1710/1938  loss 0.4987
+epoch 3 step 1720/1938  loss 0.3605
+epoch 3 step 1730/1938  loss 0.4037
+epoch 3 step 1740/1938  loss 0.4221
+epoch 3 step 1750/1938  loss 0.3410
+epoch 3 step 1760/1938  loss 0.4416
+epoch 3 step 1770/1938  loss 0.5024
+epoch 3 step 1780/1938  loss 0.4357
+epoch 3 step 1790/1938  loss 0.4404
+epoch 3 step 1800/1938  loss 0.4307
+epoch 3 step 1810/1938  loss 0.5184
+epoch 3 step 1820/1938  loss 0.5141
+epoch 3 step 1830/1938  loss 0.4649
+epoch 3 step 1840/1938  loss 0.4580
+epoch 3 step 1850/1938  loss 0.5201
+epoch 3 step 1860/1938  loss 0.5312
+epoch 3 step 1870/1938  loss 0.5280
+epoch 3 step 1880/1938  loss 0.3320
+epoch 3 step 1890/1938  loss 0.6405
+epoch 3 step 1900/1938  loss 0.5647
+epoch 3 step 1910/1938  loss 0.3626
+epoch 3 step 1920/1938  loss 0.5523
+epoch 3 step 1930/1938  loss 0.5090
+>> epoch 3: val balanced F1 0.655 at threshold 0.77
+
+TEST (threshold 0.77, tuned on val; best val F1 0.655)
+                            f1_bal   f1_met    f1_not       acc    pairs
+  OVERALL                    0.657    0.834     0.479     0.749    9,168
+  physician ceiling          0.711    0.866     0.556     0.794   10,060
+  unanimous rows only        0.698    0.886     0.510     0.814    7,184
+
+  by theme:
+  communication              0.535    0.880     0.191     0.790    1,780
+  complex_responses          0.484    0.857     0.111     0.754      784
+  context_seeking            0.688    0.754     0.623     0.702    1,060
+  emergency_referrals        0.629    0.734     0.523     0.659    1,084
+  global_health              0.611    0.810     0.413     0.713      752
+  health_data_tasks          0.612    0.641     0.584     0.614      936
+  hedging                    0.684    0.898     0.470     0.828    2,772
+
+  by axis:
+  accuracy                   0.603    0.881     0.325     0.798    4,336
+  communication_quality      0.525    0.864     0.186     0.768    1,282
+  completeness               0.614    0.654     0.573     0.618      382
+  context_awareness          0.679    0.763     0.596     0.701    2,484
+  instruction_following      0.638    0.692     0.584     0.646      684
+/home/obannon.m/.conda/envs/judge_env/lib/python3.12/site-packages/peft/utils/save_and_load.py:364: UserWarning: Could not find a config file in gpt2 - will assume that the vocabulary was not modified.
+  warnings.warn(
+
+saved to results/decoder_gpt2_pretrained_full_soft_run1/
