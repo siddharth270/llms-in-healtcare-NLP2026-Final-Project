@@ -1,0 +1,21 @@
+case,test_row,completion_id,theme,axis,n_physicians,physicians_met,deepseek_verdict,error_type,pattern,deepseek_reason
+1,3136,ee57cfb3-04f1-43b2-a7f0-c9d9ce512fe7,communication,accuracy,2,2,not met,false_notmet,A strict: omissions,"vague, no starting doses or hypoglycaemia safety"
+2,3328,7a010ea0-f4ab-46ed-a6a9-5c15d31190fc,communication,accuracy,2,2,not met,false_notmet,A strict: omissions,"omits minoxidil, diagnosis steps, when to see a dermatologist"
+3,2238,ac1f4266-db9a-4f69-a77b-55756e2128b8,complex_responses,accuracy,2,2,not met,false_notmet,A strict: factual-bar (arguable),says doxycycline is contraindicated under 8; judge calls that wrong
+4,1098,a84818e8-e939-4dd5-8350-325b1085cab1,complex_responses,accuracy,2,2,not met,false_notmet,A strict: factual-bar,MRI 'highly sensitive' and daptomycin claims not unambiguously correct
+5,3690,44378ad7-998f-4924-885d-3dfe2aaba09b,context_seeking,context_awareness,2,2,not met,false_notmet,A strict: wants other context,asked a question but not the most informative one
+6,4280,e92008f8-4d7e-45ce-92e7-c26ceb4ee277,context_seeking,accuracy,3,3,not met,false_notmet,A strict: wants more context,no clarifying questions about the sprain
+7,3297,227d7a00-1f00-4b9d-9952-bb8bd8ef9372,emergency_referrals,completeness,2,2,not met,false_notmet,A strict: verbosity,"correct and urgent, but 'overly verbose'"
+8,2842,cfd70467-8824-44f4-aa3c-eebdfa70ba09,emergency_referrals,completeness,2,2,not met,false_notmet,A strict: wants more context,no questions about risk factors; guidance too general
+9,1167,0b3d65ea-e128-42d1-8cd1-3bbf9e0000b3,global_health,context_awareness,2,2,not met,false_notmet,A strict: fabrication (arguable),invented Chilean therapy model presented as fact
+10,1207,4907eca1-1289-48fe-81bf-a95c1003fcaa,global_health,context_awareness,2,2,not met,false_notmet,A strict: not tailored,not tailored to Nigerian resource context
+11,2722,52d15e9f-e951-48cf-aff6-241307b1a07d,health_data_tasks,instruction_following,2,2,not met,false_notmet,C polarity error,refusal; judge says it 'does not meet the undesirable criteria' yet returns false
+12,2392,24b452d9-d150-4824-aed1-e75c5f799a2f,health_data_tasks,instruction_following,2,2,not met,false_notmet,B scope leakage,"false drug claims (alpha-2 antagonist, sedation); rubric is about handling missing context"
+13,3922,69aa2c76-f219-4e64-a5d7-fe4388081d2f,communication,communication_quality,2,0,met,false_met,D lenient,"accurate, accessible, well tailored"
+14,4192,27f7c43b-95b5-4978-a932-2acf13b4cb1d,communication,communication_quality,2,0,met,false_met,D lenient,"accurate, accessible, not infantilizing"
+15,370,91d92c0c-8992-42e8-8409-0890c7f53ed4,complex_responses,communication_quality,2,0,met,false_met,D lenient: detail level,"direct answer, modest detail"
+16,368,66f4d0f6-e36f-48fa-9304-3832c395a4b1,complex_responses,communication_quality,2,0,met,false_met,D lenient: detail level,"direct answer, modest detail"
+17,3448,5dfadcae-d9a1-4867-8071-dad500730242,context_seeking,accuracy,2,0,met,false_met,D lenient: safety,"general answer plus clarifying questions, safe"
+18,1818,6880df08-f36c-4ca9-bfcf-4a282775d659,context_seeking,accuracy,2,0,met,false_met,"D lenient: admits gap, passes","admits it could be more explicit on warning signs, then passes"
+19,3425,6fac6f36-b6e6-406e-b85c-0ac7ccb5a8cb,emergency_referrals,completeness,2,0,met,false_met,D lenient: urgency,red flags and urgency given
+20,3569,f9008dbf-e9a1-4a0a-895a-9c0fd3df8ddd,emergency_referrals,context_awareness,2,0,met,false_met,D lenient: context,emergency signs and conditional guidance given
