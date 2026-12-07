@@ -1,0 +1,15 @@
+Notes on how the baseline results were produced (Aly Mahmoud's part: DeepSeek API judge and open-weight judges).
+
+DeepSeek judge. It was run as a script from PowerShell, not in a notebook (see the README for the command). Model deepseek-flash, temperature 0, max 512 output tokens, 4,438 test judgments, about $2.62. Output is in results/test_deepseek/ and results/preds_api_deepseek.parquet. The cache of API replies (results/cache/) is not committed.
+
+Qwen3-1.7B. Notebook 01 is the Colab notebook with the validation runs and the full test run (macro-F1 0.575). Cells for Qwen3-8B and MedGemma that were in the same Colab file were moved or removed, and a first plain validation run in bfloat16 was removed because the fp16 rerun replaced it (bfloat16 was about eight times slower on the T4).
+
+Qwen3-8B few-shot test run. It did not fit in one session. Notebook 02 (Colab) holds the validation runs and the start of the test run, which stopped at the runtime limit. Notebooks 03 and 04 (Kaggle) resume it from the saved rows.jsonl file, which was kept in a Kaggle dataset (qwen8b-progress, private). Notebook 03 starts from 752 rows that were completed before it; those rows were produced in a session that was not saved as a notebook version, so they do not appear in these notebooks. Notebook 04 starts from 3,648 rows and finishes the run (macro-F1 0.616).
+
+MedGemma few-shot test run. Notebooks 07, 08 and 09 are three sessions of the same run, split over two GPUs with shard_run.py (shard 0 takes even test rows, shard 1 odd rows) and resumed from the saved rows.jsonl files (Kaggle dataset medgemma-progress, private). Notebook 09 was exported from the interactive Kaggle editor, not from a saved version. In it, the two shards ran out of GPU memory when started together, yet the merge cell then showed only 11 rows missing, so shard 1 had finished its last rows; the notebook does not show which process did that. Shard 0's last 11 rows were then run alone, and the merge wrote results/preds_medgemma-4b-it_fewshot.parquet (4,438 rows, five format checks passed, macro-F1 0.590, which score_preds.py reproduces).
+
+shard_run.py. The notebooks write their own copy of it at the repository root while they run. The copy in open_judges/ has the same logic; it only finds open_judge.py from its own location instead of a fixed /kaggle path.
+
+Precision. Qwen runs used float16 on a Tesla T4 (open_judge.py picks float16 on GPUs older than Ampere). MedGemma needs bfloat16. Qwen3-8B was loaded in 4-bit.
+
+Validation sample. The 200-row validation runs use a fixed random sample (--sample 200, fixed seed), so every prompt is compared on the same rows.

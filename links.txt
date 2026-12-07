@@ -1,0 +1,5 @@
+Data files (not in the repository; downloaded by data/download.py, checksums in data/manifest.json):
+HealthBench files (meta_eval, eval, consensus, hard):
+https://openaipublic.blob.core.windows.net/simple-evals/healthbench
+HealthBench code and grader prompt (cloned next to the repository):
+https://github.com/openai/simple-evals

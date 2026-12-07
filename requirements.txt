@@ -10,3 +10,7 @@ statsmodels
 spacy
 scispacy
 textstat
+openai
+pyarrow
+accelerate
+bitsandbytes
