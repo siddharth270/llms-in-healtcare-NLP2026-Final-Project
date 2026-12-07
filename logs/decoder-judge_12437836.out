@@ -1,0 +1,108 @@
+job 12437836 on d1004
+name, memory.total [MiB], driver_version
+Tesla V100-SXM2-32GB, 32768 MiB, 545.23.08
+torch 2.14.0+cu126 sees Tesla V100-SXM2-32GB
+device cuda, bf16 False
+train rows 20,641; 37.8% of inputs hit the 1024-token cap
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1919.87it/s]
+[transformers] [1mGPT2ForSequenceClassification LOAD REPORT[0m from: gpt2
+Key          | Status  | 
+-------------+---------+-
+score.weight | MISSING | 
+
+Notes:
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+trainable params: 2,360,064 || all params: 126,800,640 || trainable%: 1.8612
+epoch 1 step 1/646  loss 0.6206
+epoch 1 step 10/646  loss 0.2502
+epoch 1 step 20/646  loss 0.7362
+epoch 1 step 30/646  loss 0.3371
+epoch 1 step 40/646  loss 0.3071
+epoch 1 step 50/646  loss 0.5268
+epoch 1 step 60/646  loss 0.4572
+epoch 1 step 70/646  loss 0.3594
+epoch 1 step 80/646  loss 0.4385
+epoch 1 step 90/646  loss 0.2492
+epoch 1 step 100/646  loss 0.5422
+epoch 1 step 110/646  loss 0.4495
+epoch 1 step 120/646  loss 0.5509
+epoch 1 step 130/646  loss 0.4625
+epoch 1 step 140/646  loss 0.4709
+epoch 1 step 150/646  loss 0.2228
+epoch 1 step 160/646  loss 0.4886
+epoch 1 step 170/646  loss 0.2993
+epoch 1 step 180/646  loss 0.5508
+epoch 1 step 190/646  loss 0.4410
+epoch 1 step 200/646  loss 0.3257
+epoch 1 step 210/646  loss 0.5648
+epoch 1 step 220/646  loss 0.4845
+epoch 1 step 230/646  loss 0.4113
+epoch 1 step 240/646  loss 0.4082
+epoch 1 step 250/646  loss 0.3983
+epoch 1 step 260/646  loss 0.4608
+epoch 1 step 270/646  loss 0.2540
+epoch 1 step 280/646  loss 0.3622
+epoch 1 step 290/646  loss 0.3268
+epoch 1 step 300/646  loss 0.3433
+epoch 1 step 310/646  loss 0.3072
+epoch 1 step 320/646  loss 0.2722
+epoch 1 step 330/646  loss 0.2422
+epoch 1 step 340/646  loss 0.4511
+epoch 1 step 350/646  loss 0.4392
+epoch 1 step 360/646  loss 0.2893
+epoch 1 step 370/646  loss 0.4447
+epoch 1 step 380/646  loss 0.2746
+epoch 1 step 390/646  loss 0.2965
+epoch 1 step 400/646  loss 0.2184
+epoch 1 step 410/646  loss 0.3525
+epoch 1 step 420/646  loss 0.2509
+epoch 1 step 430/646  loss 0.5331
+epoch 1 step 440/646  loss 0.3486
+epoch 1 step 450/646  loss 0.4133
+epoch 1 step 460/646  loss 0.4402
+epoch 1 step 470/646  loss 0.4263
+epoch 1 step 480/646  loss 0.3209
+epoch 1 step 490/646  loss 0.5153
+epoch 1 step 500/646  loss 0.1970
+epoch 1 step 510/646  loss 0.4265
+epoch 1 step 520/646  loss 0.3090
+epoch 1 step 530/646  loss 0.6336
+epoch 1 step 540/646  loss 0.2570
+epoch 1 step 550/646  loss 0.3009
+epoch 1 step 560/646  loss 0.3930
+epoch 1 step 570/646  loss 0.2457
+epoch 1 step 580/646  loss 0.3588
+epoch 1 step 590/646  loss 0.3543
+epoch 1 step 600/646  loss 0.1795
+epoch 1 step 610/646  loss 0.3614
+epoch 1 step 620/646  loss 0.2680
+epoch 1 step 630/646  loss 0.3490
+epoch 1 step 640/646  loss 0.4488
+[W1205 22:53:50.747962057 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 178257920 bytes (free: 12124160, total: 34079899648).
+>> epoch 1: val balanced F1 0.575 at threshold 0.88
+
+TEST (threshold 0.88, tuned on val; best val F1 0.575)
+                            f1_bal   f1_met    f1_not       acc    pairs
+  OVERALL                    0.563    0.789     0.338     0.680    9,168
+  physician ceiling          0.711    0.866     0.556     0.794   10,060
+  unanimous rows only        0.582    0.829     0.334     0.728    7,184
+
+  by theme:
+  communication              0.543    0.871     0.215     0.778    1,780
+  complex_responses          0.471    0.817     0.125     0.698      784
+  context_seeking            0.518    0.530     0.505     0.518    1,060
+  emergency_referrals        0.533    0.743     0.322     0.627    1,084
+  global_health              0.565    0.840     0.290     0.739      752
+  health_data_tasks          0.567    0.654     0.481     0.584      936
+  hedging                    0.512    0.822     0.202     0.709    2,772
+
+  by axis:
+  accuracy                   0.563    0.814     0.311     0.708    4,336
+  communication_quality      0.511    0.854     0.168     0.752    1,282
+  completeness               0.526    0.735     0.318     0.618      382
+  context_awareness          0.551    0.734     0.369     0.626    2,484
+  instruction_following      0.574    0.671     0.477     0.596      684
+/home/obannon.m/.conda/envs/judge_env/lib/python3.12/site-packages/peft/utils/save_and_load.py:364: UserWarning: Could not find a config file in gpt2 - will assume that the vocabulary was not modified.
+  warnings.warn(
+
+saved to results/decoder_gpt2_pretrained_full_hard_run1/
