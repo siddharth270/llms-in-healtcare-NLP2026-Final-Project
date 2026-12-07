@@ -13,7 +13,8 @@ import pandas as pd
 
 from data.load import load_split
 
-RESULTS = Path(__file__).resolve().parents[1] / "results"
+RESULTS = Path(__file__).resolve().parents[1] / "results"     # shared baseline predictions
+ENCODER_RESULTS = RESULTS / "encoder"                           # encoder predictions, metrics, figures
 
 
 def reliability_bins(probs, soft_labels, n_bins=10):
@@ -76,9 +77,9 @@ def main():
     _, _, test = load_split("standard")
     soft = test.soft_label.to_numpy()
 
-    paths = sorted(RESULTS.glob("preds_encoder_full_*_s*.parquet"))
+    paths = sorted(ENCODER_RESULTS.glob("preds_encoder_full_*_s*.parquet"))
     if not paths:
-        raise FileNotFoundError(f"no encoder predictions in {RESULTS}")
+        raise FileNotFoundError(f"no encoder predictions in {ENCODER_RESULTS}")
 
     probs = {p.stem.removeprefix("preds_encoder_"): load_preds(p, test) for p in paths}
 
@@ -114,7 +115,7 @@ def main():
     ax.set_title("Reliability on the test split")
     ax.legend(loc="upper left", fontsize=8)
 
-    out = RESULTS / "figures" / "reliability.png"
+    out = ENCODER_RESULTS / "figures" / "reliability.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=150, bbox_inches="tight")
     print(f"saved {out}")

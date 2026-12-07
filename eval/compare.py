@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 from data.load import load_split
-from eval.calibration import RESULTS, load_preds
+from eval.calibration import ENCODER_RESULTS, RESULTS, load_preds
 from eval.metrics import pairwise_f1_balanced
 
 
@@ -25,13 +25,14 @@ def load_judges(test):
     """(probabilities, thresholds) per judge name."""
     judges, thresholds = {}, {}
 
-    for path in sorted(RESULTS.glob("preds_encoder_full_*_s*.parquet")):
+    for path in sorted(ENCODER_RESULTS.glob("preds_encoder_full_*_s*.parquet")):
         run = path.stem.removeprefix("preds_encoder_")             # full_soft_s1
         name = "enc_" + run.removeprefix("full_")                  # enc_soft_s1
         judges[name] = load_preds(path, test)
         # the threshold chosen on val, as in predict.py
-        thresholds[name] = json.loads((RESULTS / f"metrics_encoder_{run}.json").read_text())["val_threshold"]
+        thresholds[name] = json.loads((ENCODER_RESULTS / f"metrics_encoder_{run}.json").read_text())["val_threshold"]
 
+    # other judges' predictions stay at the top of results/ (glob does not descend into encoder/)
     for path in sorted(RESULTS.glob("preds_*.parquet")):
         if path.stem.startswith("preds_encoder_"):
             continue
@@ -126,7 +127,7 @@ def main() -> None:
         for r in part.sort_values("judge_f1", ascending=False).itertuples():
             print(f"  {r.judge:<26}{r.judge_f1:>8.3f}{r.diff:>+9.3f}   [{r.ci_lo:+.3f}, {r.ci_hi:+.3f}]  {'yes' if r.significant else 'no':>4}")
 
-    out = RESULTS / "compare_bootstrap.csv"
+    out = ENCODER_RESULTS / "compare_bootstrap.csv"
     table.to_csv(out, index=False)
     print(f"\nsaved {out}")
 

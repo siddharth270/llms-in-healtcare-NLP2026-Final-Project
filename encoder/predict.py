@@ -21,7 +21,7 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from data.load import load_split
 from encoder.inputs import encode_frame
-from encoder.train import ROOT, amp_dtype, check_gpu_supported, pick_device, predict_probs, sync
+from encoder.train import RESULTS_DIR, amp_dtype, check_gpu_supported, pick_device, predict_probs, sync
 from eval.metrics import evaluate, format_report
 
 
@@ -49,7 +49,7 @@ def run_predict(run_dir: Path, batch_size: int = 16, device_name: str | None = N
 
     # same schema as open_judges/open_judge.py write_standard_predictions
     name = run_dir.name
-    out = ROOT / "results" / f"preds_encoder_{name}.parquet"
+    out = RESULTS_DIR / f"preds_encoder_{name}.parquet"
     out.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame({
         "completion_id": test.completion_id.astype(str),
@@ -74,7 +74,7 @@ def run_predict(run_dir: Path, batch_size: int = 16, device_name: str | None = N
             "batch_size": batch_size,
         },
     }
-    (ROOT / "results" / f"metrics_encoder_{name}.json").write_text(json.dumps(metrics, indent=2))
+    (RESULTS_DIR / f"metrics_encoder_{name}.json").write_text(json.dumps(metrics, indent=2))
 
     print(f"test @ 0.5:  f1_bal {metrics['at_0.5']['f1_balanced']:.3f}")
     print(f"test @ {threshold} (val):\n{format_report(metrics['at_val_threshold'])}")

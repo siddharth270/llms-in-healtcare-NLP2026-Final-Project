@@ -33,6 +33,7 @@ from eval.metrics import pairwise_f1_balanced
 
 
 ROOT = Path(__file__).resolve().parents[1]
+RESULTS_DIR = ROOT / "results" / "encoder"      # test predictions and metrics, written by predict.py
 THRESHOLDS = [round(t, 2) for t in np.arange(0.05, 0.96, 0.05)]
 EXIT_RESUME = 3   # run_gpu.sh resubmits on this code
 
@@ -257,7 +258,7 @@ def main(argv=None) -> None:
 
     if (out / "run.json").exists() and not args.fresh:
         print(f"{out}/run.json exists, training already finished.")
-        if args.predict and not list((ROOT / "results").glob(f"preds_encoder_{out.name}.parquet")):
+        if args.predict and not (RESULTS_DIR / f"preds_encoder_{out.name}.parquet").exists():
             from encoder.predict import run_predict
             run_predict(out, device_name=args.device)
         return
