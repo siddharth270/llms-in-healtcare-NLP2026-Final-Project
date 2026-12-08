@@ -1,5 +1,5 @@
 """
-Downloads the HealthBench data files into data/raw/.
+Downloads the HealthBench data files into data/raw/ folder.
 
 The four files are public and need no credentials. Checksums are written to
 data/manifest.json so the whole team can confirm they trained on the same bytes

@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""The one way to load the dataset. Use this instead of reading the parquet.
+"""How to load the dataset.
 
-Returns train/val/test as three separate frames, never one frame with a `split`
-column -- a caller who forgets to filter that column gets silently wrong numbers
-rather than an error. Row counts are checked against the split file, so a stale
+Returns train/val/test as three separate frames. 
+Row counts are checked against the split file, so a stale
 parquet or splits built from a different seed fail loudly here.
 
     train, val, test = load_split("standard")
