@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Build the train/val/test splits described in data/SPLIT_DESIGN.md.
+"""Build the train/val/test splits.
 
-Splits are defined over conversations (prompt_id), never over rows: each
-conversation yields ~8 rows (4 responses x ~2 criteria) and responses to the
-same prompt are often near-identical, so a row-level split would put
-paraphrases of training items into the test set.
+Splits are defined over conversations (prompt_id), not over rows.
+Each conversation has abt ~8 rows (4 responses x ~2 criteria) and responses to the
+same prompt are very simialr, so a row-level split would put
+paraphrases of training items into the test set that would cause errors down the line.
 
 Writes a committed ID list to data/splits/standard.json. Do not regenerate it
-once anyone has started training -- re-rolling silently invalidates every
-comparison made before the change.
+once models have started training as it would change splits.
 """
 
 from __future__ import annotations

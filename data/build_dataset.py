@@ -4,9 +4,6 @@
 One row per (conversation, response, criterion) with physician votes and the
 derived label columns. Themes and axes are joined in from eval.jsonl, which is
 the only place they exist -- meta_eval.jsonl carries just a flat `category`.
-
-The output schema is the contract both model owners code against; see
-data/README.md for the input rules that go with it.
 """
 
 from __future__ import annotations
