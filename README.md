@@ -95,7 +95,7 @@ python "API Judge/api_judge.py" --part test --model deepseek-flash --temperature
     --input-price-per-1m 0.30 --output-price-per-1m 1.20 --run-name test_deepseek --confirm-cost
 ```
 
-Output: `results/test_deepseek/` and `results/preds_api_deepseek.parquet` (4,438 rows). Expected macro-F1: 0.696.
+Output: `results/test_deepseek/` and `results/preds_api_deepseek.parquet` (4,438 rows). Expected macro-F1: 0.696. Replies are cached in `results/cache/` (not committed), so an interrupted run can be repeated without paying twice.
 
 **3b. Open-weight judges, validation (choose the prompt).** Each model is run with the three prompts on the same fixed 200-row validation sample:
 
@@ -128,7 +128,7 @@ python open_judges/open_judge.py --model google/medgemma-4b-it --dtype bfloat16 
 
 Each full run ends by writing `results/preds_<model>_<prompt>.parquet` after five format checks. Expected macro-F1: 0.575 (Qwen3-1.7B), 0.616 (Qwen3-8B), 0.590 (MedGemma).
 
-- **Qwen3-1.7B** takes about 27 minutes on a T4. **Qwen3-8B** takes about 12 hours and **MedGemma** about 14 GPU-hours, longer than one Colab or Kaggle session, so we ran them in several sessions.
+- Qwen3-8B and MedGemma take much longer than one Colab or Kaggle session (times in section 8), so we ran them in several sessions.
 - **Resuming:** every finished row is saved in `results/<run-name>/rows.jsonl`. After a session ends, copy that folder (`rows.jsonl` and `config.json`) into the next session's `results/` and rerun the same command with the same `--run-name`; finished rows are skipped. Notebooks 02–04 (Qwen3-8B) show this.
 - **MedGemma on two GPUs:** we split the test rows between two T4s with `open_judges/shard_run.py` (shard 0 takes the even rows, shard 1 the odd rows), then merged them. Run both shards (each can be resumed the same way):
 
@@ -161,29 +161,7 @@ On Kaggle, the notebooks in `open_judges/notebooks/` are the exact cells we ran,
 
 ### 4. Encoder judges (Siddharth)
 
-Seven runs: hard labels with seeds 1, 2, 3; soft labels with seeds 1, 2, 3; and the soft run without the criterion text (ablation). The quick way is to download the trained checkpoints (Drive link in `submission_files/links.txt`) into `checkpoints/encoder/` and score them:
-
-```bash
-python -m encoder.predict checkpoints/encoder/full_soft_s1      # repeat for each run folder
-```
-
-To train from scratch on the cluster (about 74 minutes per run on one V100):
-
-```bash
-# once, on a compute node (not the login node):
-srun --pty /bin/bash
-module load python/3.13.5
-bash scripts/setup_cluster.sh
-exit
-
-# then, from the login node (this only queues jobs):
-bash scripts/submit.sh smoke                                       # quick end-to-end check first
-bash scripts/submit.sh train --target hard --seed 1                # then seeds 2 and 3
-bash scripts/submit.sh train --target soft --seed 1                # then seeds 2 and 3
-bash scripts/submit.sh train --target soft --variant no_criterion --seed 1
-```
-
-Details, settings and resuming are in "Running the encoder pipeline" below. Output: `results/encoder/` (predictions, metrics and timing per run).
+Seven runs: hard labels with seeds 1, 2, 3; soft labels with seeds 1, 2, 3; and the soft run without the criterion text (ablation). Either download the trained checkpoints (Drive link in `submission_files/links.txt`) and score them, or train from scratch on the cluster (about 74 minutes per run on one V100). Both are described, with the exact commands, in "Running the encoder pipeline" below. Output: `results/encoder/`.
 
 ### 5. Decoder judges (Michael)
 
@@ -283,65 +261,12 @@ The prompt for each open model was chosen on a fixed 200-row validation sample (
 
 ## Running the baselines
 
-Do steps 1 and 2 of "Reproducing our results, step by step" first (install the packages, download and build the data). Both judge scripts read the grader prompt from `simple-evals`, which must be cloned next to the project folder (or pass `--simple-evals-path`):
+The commands (DeepSeek, validation and test runs for the open-weight judges, merging the MedGemma shards, scoring) are in "Reproducing our results, step by step" above, sections 1 to 3 and 6. Notes that go with them:
 
-```bash
-git clone https://github.com/openai/simple-evals ../simple-evals
-```
-
-### DeepSeek API judge
-
-Put the key in a `.env` file in the project root (git-ignored, never commit it):
-
-```
-DEEPSEEK_API_KEY=your-key
-```
-
-```bash
-export PYTHONPATH=.              # Windows PowerShell: $env:PYTHONPATH = "."
-python "API Judge/api_judge.py" --list-models
-python "API Judge/api_judge.py" --part test --model deepseek-flash --temperature 0 --max-tokens 512 \
-    --input-price-per-1m 0.30 --output-price-per-1m 1.20 --run-name test_deepseek
-```
-
-The command above only prints a cost estimate. Add `--confirm-cost` to send the requests. The full test split is 4,438 judgments and cost about $2.62. Replies are cached in `results/cache/` (not committed), so an interrupted run can be repeated without paying twice. The judge returns a verdict only, so its `p_met` is 0 or 1. Output: `results/test_deepseek/` and `results/preds_api_deepseek.parquet`.
-
-### Open-weight judges
-
-```bash
-# 200-row validation sample, one run per prompt
-python open_judges/open_judge.py --model Qwen/Qwen3-1.7B --prompt plain   --part val --sample 200 --run-name qwen17b_plain_val
-python open_judges/open_judge.py --model Qwen/Qwen3-1.7B --prompt fewshot --part val --sample 200 --run-name qwen17b_fewshot_val
-python open_judges/open_judge.py --model Qwen/Qwen3-1.7B --prompt cot     --part val --sample 200 --run-name qwen17b_cot_val
-
-python open_judges/open_judge.py --model Qwen/Qwen3-8B --quantize 4bit --prompt plain   --part val --sample 200 --run-name qwen8b_plain_val
-python open_judges/open_judge.py --model Qwen/Qwen3-8B --quantize 4bit --prompt fewshot --part val --sample 200 --run-name qwen8b_fewshot_val
-python open_judges/open_judge.py --model Qwen/Qwen3-8B --quantize 4bit --prompt cot     --part val --sample 200 --run-name qwen8b_cot_val
-
-python open_judges/open_judge.py --model google/medgemma-4b-it --dtype bfloat16 --prompt plain   --part val --sample 200 --run-name medgemma_plain_val
-python open_judges/open_judge.py --model google/medgemma-4b-it --dtype bfloat16 --prompt fewshot --part val --sample 200 --batch-size 1 --run-name medgemma_fewshot_val
-python open_judges/open_judge.py --model google/medgemma-4b-it --dtype bfloat16 --prompt cot     --part val --sample 200 --run-name medgemma_cot_val
-
-# full test split with the chosen prompt
-python open_judges/open_judge.py --model Qwen/Qwen3-1.7B --prompt plain --part test --run-name qwen17b_plain_test
-python open_judges/open_judge.py --model Qwen/Qwen3-8B --quantize 4bit --prompt fewshot --part test --run-name qwen8b_fewshot_test
-python open_judges/open_judge.py --model google/medgemma-4b-it --dtype bfloat16 --prompt fewshot --part test --batch-size 1 --run-name medgemma_fewshot_test
-```
-
-- Each run writes `results/<run-name>/` (`config.json`, `rows.jsonl`, `predictions.csv`) and prints the macro-F1 report. A full test run also writes `results/preds_<model>_<prompt>.parquet` after five format checks.
-- Runs are resumable: rerun the same command with the same `--run-name` and finished rows in `rows.jsonl` are skipped.
-- MedGemma is a gated model: accept its license on Hugging Face and set `HF_TOKEN`. It needs `--dtype bfloat16` (float16 gives NaN) and `--batch-size 1` for the few-shot prompt on a 15 GB GPU. The default `--dtype auto` picks float16 on GPUs older than Ampere (such as the T4) and bfloat16 otherwise.
-- Runtime on one T4: about 27 minutes for Qwen3-1.7B on the test split, about 12 hours for Qwen3-8B (4-bit), about 14 GPU-hours for MedGemma few-shot. The longer runs were split into sessions and resumed.
-- `open_judges/shard_run.py` splits one test run over two GPUs (`SHARD=0` / `SHARD=1`, `NSHARDS=2`); usage is in its header.
-
-### Scoring
-
-```bash
-python score_preds.py results/preds_api_deepseek.parquet results/preds_qwen3-8b_fewshot.parquet \
-    results/preds_medgemma-4b-it_fewshot.parquet results/preds_qwen3-1.7b_plain.parquet
-```
-
-This prints the macro-F1 report for each file (overall, unanimous rows only, per theme, per axis) next to the physician ceiling. The table above comes from this script.
+- The DeepSeek judge returns a verdict only, so its `p_met` is 0 or 1. Its replies are cached in `results/cache/` (not committed), so an interrupted run can be repeated without paying twice.
+- Each open-weight run writes `results/<run-name>/` (`config.json`, `rows.jsonl`, `predictions.csv`) and prints the macro-F1 report. A full test run also writes `results/preds_<model>_<prompt>.parquet` after five format checks.
+- MedGemma needs `--dtype bfloat16` (float16 gives NaN). The default `--dtype auto` picks float16 on GPUs older than Ampere (such as the T4) and bfloat16 otherwise.
+- `score_preds.py` prints the macro-F1 report (overall, unanimous rows only, per theme, per axis) next to the physician ceiling. The baseline table above comes from it.
 
 ### Notebooks
 
