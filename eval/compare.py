@@ -1,11 +1,20 @@
 """Paired bootstrap: the soft-label encoder against every other judge on the test split.
 
+Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
+Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
+
 Resamples conversations (prompt_id), not rows: each conversation contributes ~8
 correlated rows, so a row bootstrap would make the intervals too narrow. Every judge
 is scored on the same resample, which is what makes the comparison paired.
 
-    python -m eval.compare             # 2,000 resamples
-    python -m eval.compare --n-boot 200
+Usage:
+python -m eval.compare             # 2,000 resamples
+python -m eval.compare --n-boot 200
+
+Output: 
+results/encoder/compare_bootstrap.csv
+
+Pipeline position: This is the last step. It reads the encoder predictions and the other judgges results/preds_*.parquet
 """
 
 from __future__ import annotations

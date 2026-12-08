@@ -1,6 +1,17 @@
 """
 Turns dataset rows into encoder input IDs: [CLS] criterion [SEP] completion [SEP] conversation [SEP], 
 truncated to MAX_LEN (see notebooks/encoder_lengths.ipynb).
+
+Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
+Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
+
+Usage:
+python -m encoder.inputs 
+
+This runs a small test of the encoding and prints the max lengths for each variant,
+and the first 600 characters of the decoded first row of the training split.
+
+Pipeline position: the encoder inputs are used by encoder/train.py to fine-tune a long context encoder as a met/not-met judge.
 """
 
 from __future__ import annotations

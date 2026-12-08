@@ -1,6 +1,19 @@
-"""Calibration of the encoder judges against the physician vote share.
+"""
+ECE - Expected Calibration Error
+This script computes the ECE for the encoder predictions on the test split, and generates a reliability diagram.
 
-    python -m eval.calibration
+Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
+Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
+
+Usage:
+python -m eval.calibration
+
+Pipeline Position: This script reads the results/encoder/preds_encoder_full_*.parquet, then pronts the ECE per run (10 and 15 bins) and the mean ± sd per target.
+It saves the results/encoder/figures/reliability.png reliability diagram for seed 1 of each target.
+The ECE is computed by binning the predicted probabilities and comparing the mean predicted probability to the mean true label in each bin. The reliability diagram plots 
+the mean predicted probability against the mean true label.
+
+This answers the RQ3.
 """
 
 from pathlib import Path
