@@ -60,3 +60,5 @@ def load_split(
     train, val, test = out
     assert not (set(train.prompt_id) & set(test.prompt_id)), "train/test leakage"
     return train, val, test
+
+train, val, test = load_split("standard")

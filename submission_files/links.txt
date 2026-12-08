@@ -1,6 +1,8 @@
-Data files (not in the repository; downloaded by data/download.py, checksums in data/manifest.json):
+Data files (not in the repository due to unnecessary memory overloading on the origin but downloaded by data/download.py):
 HealthBench files (meta_eval, eval, consensus, hard):
-https://openaipublic.blob.core.windows.net/simple-evals/healthbench
+https://openaipublic.blob.core.windows.net/simple-evals/healthbench (it will show as doesn't exist but we were able to access the data
+via code)
+
 HealthBench code and grader prompt (cloned next to the repository):
 https://github.com/openai/simple-evals
 

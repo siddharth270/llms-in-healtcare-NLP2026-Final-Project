@@ -1,0 +1,2 @@
+We didn't upload the dataset to github because it's not good coding convention as far as we know.
+Also the API key which was used as an environment variable. .env file as its not a good practice.

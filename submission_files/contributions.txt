@@ -1,0 +1,43 @@
+Siddharth Mehta:
+---------------
+Built and trained the Encoder Judge. Fine tuned ModernBERT-base which is a 150M parameter model, as a met/non-met classifier on the HealthBench physician labels. 
+That covered: 
+the input format, criterion, response, then conversation, and a mechanism to truncate the oldest turns if needed.
+token length analysis and a cap on 2048 tokens to retain context.
+picking the threshold on the validation split
+For RQ3 ran the soft vs hard label eexperiment with 3 seeds each.
+Built the final comparison script compare.py to compare all the judges RQ1 and RQ4
+
+
+Aneesh Sai Kolukuluri:
+---------------------
+Built the data pipeline and evaluation harness which includes the dataset
+construction, the stratified splits that all judges are
+scored on, and the pairwise macro-F1 metric and physician ceiling. 
+Also established the dataset properties that bound our claims and wrote the Data
+and Related Work sections in the project report. 
+Organized the project appropriately to make it easy for navigation and understanding.
+
+
+Aly Mohamed Adel Mohamed Mahmoud:
+--------------------------------
+Implemented and evaluated the baseline judges (the DeepSeek API judges and three open-source judges: Qwen3-1.7B, Qwen3-8B, and MedGemma-4b-it).
+Experimented with several prompts on a small validation set and selected the best prompt for each judge before evaluating the same prompts on the full test set.
+Compared the performance of all baselines to the doctors, also providing analyses per axis and per theme.
+Wrote the error analysis for the DeepSeek judge by examining a sample of the errors and explanations from the judge and grouping the errors into the overall categories. The analysis and table are included in the results section.
+
+Michael O'Bannon:
+----------------
+Trained the decoder-only model utilizing the GPT2 configuration and used LoRA to fine-tune the model in the interest of saving space.
+For RQ3 ran the soft vs hard label experiment.
+
+Communication:
+-------------
+
+We had regular team meetings to catch teammates up to speed on the work we did. We also tried to explain what we implemented in code to
+each other in these meetings. For example we had a meeting regarding the dataset and what it contained. 
+
+
+For nuances in code LLMs were used for quicker learning (for example what does this parameter to a function mean). This was done when
+teammates depended on each others code but it was done within reason.
+

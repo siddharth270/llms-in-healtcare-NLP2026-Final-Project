@@ -1,0 +1,24 @@
+Dataset:
+-------
+
+The dataset is very complicated and took a lot of time to understand. LLMs were used to understand the dataset and its different
+columns.
+We also used the LLM to understand some statistics about the data which we missed in the EDA phase. 
+Everything suggested by the LLM was then confirmed manually.
+
+Coding:
+-------
+
+This project required us to work with several modules that we were unfamiliar with and to stay on track for on-time project
+submission with all the RQs answered, we had to use LLMs to speed up the coding process in areas we were not familiar with.
+This included coding, especially when group members needed to use different models.
+
+All code that was generated was tested and also we read through the code to make sure there were no major errors.
+We tried to check the code correctness to the best of our ability by checking functions and code written.
+
+During debugging it was also sometimes necessary to use LLMs to understand errors in code which were taking too long to solve.
+
+We also used claude to navigate the cluster and write shells scripts to execute training on the cluster.
+
+Overall LLMs were used but we took important decisions about the project. We made sure the code produced was correct 
+(again to the best of our ability).
