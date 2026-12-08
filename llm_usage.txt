@@ -1,0 +1,5 @@
+Encoder (Siddharth):
+- From the encoder's point of view, claude opus 5.5 medium was used to write the shell scripts that helped
+in runing the training scripts on the HPC clusters. This includes alll the files under `scripts/` folder
+- Claude opus 5.5 was utilized for some repetitve and non-ideation related scripting tasks.
+- GitHub's copilot (free tier) used for some repetitve and time taking tasks like writing comments. 
