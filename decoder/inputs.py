@@ -1,4 +1,7 @@
 """
+Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
+Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
+
 Turns dataset rows into decoder input IDs:
  
     Criterion:\n <criterion> \n\nResponse:\n <completion> \n\nConversation:\n <conversation>

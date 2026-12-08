@@ -1,4 +1,7 @@
 """
+Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
+Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
+
 Brier score and ECE against the physician vote share (RQ3), computed from the
 test predictions that decoder/train.py saved. Definitions copied from
 eval/calibration.py (ece, reliability_bins) and encoder/predict.py (brier_vs_soft),

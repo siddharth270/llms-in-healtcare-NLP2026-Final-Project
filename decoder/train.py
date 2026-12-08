@@ -1,4 +1,7 @@
 """
+Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
+Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
+
 Train a GPT-2-config decoder as a met / not-met judge on the HealthBench
 meta-eval data. Run from the repo root:
  

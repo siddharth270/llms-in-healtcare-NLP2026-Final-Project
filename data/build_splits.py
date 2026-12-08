@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Build the train/val/test splits.
+"""
+Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
+Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
+
+Build the train/val/test splits.
 
 Splits are defined over conversations (prompt_id), not over rows.
 Each conversation has abt ~8 rows (4 responses x ~2 criteria) and responses to the

@@ -1,4 +1,7 @@
 """
+Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
+Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
+
 Downloads the HealthBench data files into data/raw/ folder.
 
 The four files are public and need no credentials. Checksums are written to

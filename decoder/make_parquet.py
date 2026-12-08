@@ -1,4 +1,9 @@
-"""Turn the decoder runs' saved test_probs.npy into prediction parquet files.
+"""
+
+Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
+Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
+
+Turn the decoder runs' saved test_probs.npy into prediction parquet files.
  
 Same format as the other judges: columns completion_id, criterion, p_met
 (one row per test row, 4,438 rows). The raw dataset is not in the repo, so the

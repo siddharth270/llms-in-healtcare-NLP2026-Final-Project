@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Flatten meta_eval.jsonl into data/processed/meta_eval.parquet.
+"""
+Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
+Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
+
+Flatten meta_eval.jsonl into data/processed/meta_eval.parquet.
 
 One row per (conversation, response, criterion) with physician votes and the
 derived label columns. Themes and axes are joined in from eval.jsonl, which is

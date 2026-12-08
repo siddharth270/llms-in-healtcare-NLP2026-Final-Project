@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""How to load the dataset.
+"""
+Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
+Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
+
+How to load the dataset.
 
 Returns train/val/test as three separate frames. 
 Row counts are checked against the split file, so a stale

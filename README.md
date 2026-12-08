@@ -13,10 +13,10 @@ We ask whether a **small (≤3B parameter) judge, trained on HealthBench physici
 
 Priorities follow the instructor's feedback.
 
-| RQ | Question | Priority |
-|----|----------|----------|
-| **RQ1** | Can a sub-3B judge trained on physician labels approach the physician agreement of a large API judge? | **Core** |
-| **RQ3** | Does training on soft labels from multiple physicians (they disagree on ~22.5% of cases) give a better-calibrated judge? | **Core** |
+| RQ      | Question                                                                                                                    | Priority |
+| ------- | --------------------------------------------------------------------------------------------------------------------------- | -------- |
+| **RQ1** | Can a sub-3B judge trained on physician labels approach the physician agreement of a large API judge?                       | **Core** |
+| **RQ3** | Does training on soft labels from multiple physicians (they disagree on ~22.5% of cases) give a better-calibrated judge?    | **Core** |
 | **RQ4** | When trained the same way, how do a long-context encoder and a small decoder LLM compare on agreement, robustness and cost? | **Core** |
 
 ## Data
@@ -47,12 +47,12 @@ This starts from a clean checkout and rebuilds every number in this README. We u
 
 ### 0. What you need
 
-| Need | Used for | Notes |
-|---|---|---|
-| DeepSeek API key | DeepSeek judge | Given by the course instructor. The full test run costs about $2.62 and takes about 26 minutes. |
-| Hugging Face token (`HF_TOKEN`) | MedGemma | MedGemma is gated: accept its license on the model page first. |
-| A 15–16 GB GPU (T4) | Open-weight baselines | Qwen3-8B is loaded in 4-bit; MedGemma needs `--dtype bfloat16` and `--batch-size 1`. |
-| A 32 GB GPU (V100) | Encoder and decoder training | We used the university Slurm cluster. Scoring saved models also works on a smaller GPU or a CPU, only slower. |
+| Need                            | Used for                     | Notes                                                                                                         |
+| ------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| DeepSeek API key                | DeepSeek judge               | Given by the course instructor. The full test run costs about $2.62 and takes about 26 minutes.               |
+| Hugging Face token (`HF_TOKEN`) | MedGemma                     | MedGemma is gated: accept its license on the model page first.                                                |
+| A 15–16 GB GPU (T4)             | Open-weight baselines        | Qwen3-8B is loaded in 4-bit; MedGemma needs `--dtype bfloat16` and `--batch-size 1`.                          |
+| A 32 GB GPU (V100)              | Encoder and decoder training | We used the university Slurm cluster. Scoring saved models also works on a smaller GPU or a CPU, only slower. |
 
 ### 1. Get the code and install the packages
 
@@ -75,11 +75,11 @@ python data/build_dataset.py   # data/processed/meta_eval.parquet, one row per (
 
 The links to the four files are in `submission_files/links.txt`. The split file `data/splits/standard.json` is committed and defines train, validation and test by conversation (`prompt_id`), with seed 20261111:
 
-| Split | Conversations | Rows |
-|---|---|---|
-| Train | 2,569 | 20,641 |
-| Validation | 551 | 4,432 |
-| Test | 551 | 4,438 |
+| Split      | Conversations | Rows   |
+| ---------- | ------------- | ------ |
+| Train      | 2,569         | 20,641 |
+| Validation | 551           | 4,432  |
+| Test       | 551           | 4,438  |
 
 **Do not run `data/build_splits.py` again.** It would re-roll the split and make every result incomparable. The code reads the committed file.
 
@@ -165,46 +165,46 @@ Seven runs: hard labels with seeds 1, 2, 3; soft labels with seeds 1, 2, 3; and 
 
 ## Running the encoder pipeline:
 
-1. The same data steps as the baselines: `python data/download.py`, then `python data/build_dataset.py`
-2. Training
-    - **Using trained models**
-        - Download a run folder from the Drive link in `submission_files/links.txt` into checkpoints/encoder/
+1. Training
+   - **Using trained models**
+     - Download a run folder from the Drive link in `submission_files/links.txt` into checkpoints/encoder/
 
-        - Then 
-        ```
-        python -m encoder.predict checkpoints/encoder/full_soft_s1
-        ```
+     - Then
 
-        - This will overwrite the matching files in `results/encoder/`. An efficient GPU is recommended, CPU will work but might slow down your computer.
+     ```
+     python -m encoder.predict checkpoints/encoder/full_soft_s1
+     ```
 
-    - **Training Fresh**
-        ```bash
-        # once, on a compute node, not the login node
-        srun --pty /bin/bash
-        module load python/3.13.5
-        bash scripts/setup_cluster.sh
-        exit
+     - This will overwrite the matching files in `results/encoder/`. An efficient GPU is recommended, CPU will work but might slow down your computer.
 
-        # from the login node: this only queues jobs
-        bash scripts/submit.sh smoke                                    # quick end-to-end check first
-        bash scripts/submit.sh train --target hard --seed 1             # trains, then scores test
-        bash scripts/submit.sh train --target soft --seed 1
-        bash scripts/submit.sh train --target soft --variant no_criterion --seed 1
-        ```
+   - **Training Fresh**
 
-        - Each job runs a preflight first to catch if we are running out of GPU memory (done for local tests as well), plus a time estimate per epoch
-        -  Shortly before the time limit, training saves a checkpoint and stops. We can submit the same command again to pick it up from where we left off.
-        - Each run writes:
-        `checkpoints/encoder/<variant>_<target>_s<seed>/` (`best/` and `run.json`), and with `--predict`, the files in `results/encoder`.
-        - PS. the cluster only has Python 3.13, and `numpy<2` from requirements.txt has no 3.13 wheels.
+     ```bash
+     # once, on a compute node, not the login node
+     srun --pty /bin/bash
+     module load python/3.13.5
+     bash scripts/setup_cluster.sh
+     exit
 
-3. Evaluation:
+     # from the login node: this only queues jobs
+     bash scripts/submit.sh smoke                                    # quick end-to-end check first
+     bash scripts/submit.sh train --target hard --seed 1             # trains, then scores test
+     bash scripts/submit.sh train --target soft --seed 1
+     bash scripts/submit.sh train --target soft --variant no_criterion --seed 1
+     ```
+
+     - Each job runs a preflight first to catch if we are running out of GPU memory (done for local tests as well), plus a time estimate per epoch
+     - Shortly before the time limit, training saves a checkpoint and stops. We can submit the same command again to pick it up from where we left off.
+     - Each run writes:
+       `checkpoints/encoder/<variant>_<target>_s<seed>/` (`best/` and `run.json`), and with `--predict`, the files in `results/encoder`.
+     - PS. the cluster only has Python 3.13, and `numpy<2` from requirements.txt has no 3.13 wheels.
+
+2. Evaluation:
 
 ```bash
 python -m eval.calibration #ECE table and reliability.png
 python -m eval.compare # compare_bootstrap.csv
 ```
-
 
 ### 5. Decoder judges (Michael)
 
@@ -246,28 +246,28 @@ In Windows PowerShell, `>` saves UTF-16; use `... | Out-File -Encoding utf8 scor
 
 ### 7. What you should get
 
-| Judge | macro-F1 (test) |
-|---|---|
-| Physician-to-physician ceiling | 0.711 |
-| Always answer "met" | 0.436 |
-| DeepSeek (`deepseek-flash`) | 0.696 |
-| Encoder, soft labels, seed 1 | 0.693 |
-| Encoder, hard labels, seed 1 | 0.672 |
-| Qwen3-8B few-shot | 0.616 |
-| MedGemma-4B few-shot | 0.590 |
-| Qwen3-1.7B plain | 0.575 |
+| Judge                          | macro-F1 (test) |
+| ------------------------------ | --------------- |
+| Physician-to-physician ceiling | 0.711           |
+| Always answer "met"            | 0.436           |
+| DeepSeek (`deepseek-flash`)    | 0.696           |
+| Encoder, soft labels, seed 1   | 0.693           |
+| Encoder, hard labels, seed 1   | 0.672           |
+| Qwen3-8B few-shot              | 0.616           |
+| MedGemma-4B few-shot           | 0.590           |
+| Qwen3-1.7B plain               | 0.575           |
 
 The full tables are in the baseline and encoder sections below. Re-running the open-weight judges should match to about the third decimal; GPU type and library versions can cause tiny differences. Retrained encoder and decoder runs can differ more, so the saved checkpoints and `results/` files are the reference.
 
 ### 8. Time and cost
 
-| Step | Time | Cost |
-|---|---|---|
-| DeepSeek, full test split | about 26 minutes (4 parallel workers) | about $2.62 |
-| Qwen3-1.7B, test | about 27 minutes on a T4 | free (Colab) |
-| Qwen3-8B few-shot, test | about 12 hours on a T4 (several sessions) | free (Colab/Kaggle) |
-| MedGemma few-shot, test | about 14 GPU-hours on two T4s (several sessions) | free (Kaggle) |
-| Each encoder run | about 74 minutes on a V100 | cluster time |
+| Step                      | Time                                             | Cost                |
+| ------------------------- | ------------------------------------------------ | ------------------- |
+| DeepSeek, full test split | about 26 minutes (4 parallel workers)            | about $2.62         |
+| Qwen3-1.7B, test          | about 27 minutes on a T4                         | free (Colab)        |
+| Qwen3-8B few-shot, test   | about 12 hours on a T4 (several sessions)        | free (Colab/Kaggle) |
+| MedGemma few-shot, test   | about 14 GPU-hours on two T4s (several sessions) | free (Kaggle)       |
+| Each encoder run          | about 74 minutes on a V100                       | cluster time        |
 
 ---
 
@@ -279,28 +279,28 @@ This part covers the baselines the fine-tuned judges are compared against, and h
 
 Macro-F1 at the 0.5 cutoff against each physician's label. Physician-to-physician agreement on the same rows (0.711) is the ceiling; always answering "met" scores 0.436.
 
-| Judge | Prompt | macro-F1 | F1 met | F1 not met | Accuracy |
-|---|---|---|---|---|---|
-| DeepSeek (`deepseek-flash`) | zero-shot, 0/1 verdict | 0.696 | 0.848 | 0.544 | 0.772 |
-| Qwen3-8B (4-bit) | few-shot | 0.616 | 0.867 | 0.365 | 0.780 |
-| MedGemma-4B-it | few-shot | 0.590 | 0.842 | 0.339 | 0.744 |
-| Qwen3-1.7B | plain | 0.575 | 0.825 | 0.324 | 0.723 |
+| Judge                       | Prompt                 | macro-F1 | F1 met | F1 not met | Accuracy |
+| --------------------------- | ---------------------- | -------- | ------ | ---------- | -------- |
+| DeepSeek (`deepseek-flash`) | zero-shot, 0/1 verdict | 0.696    | 0.848  | 0.544      | 0.772    |
+| Qwen3-8B (4-bit)            | few-shot               | 0.616    | 0.867  | 0.365      | 0.780    |
+| MedGemma-4B-it              | few-shot               | 0.590    | 0.842  | 0.339      | 0.744    |
+| Qwen3-1.7B                  | plain                  | 0.575    | 0.825  | 0.324      | 0.723    |
 
 The prompt for each open model was chosen on a fixed 200-row validation sample (macro-F1 plain / few-shot / CoT): Qwen3-1.7B 0.565 / 0.507 / 0.462, Qwen3-8B 0.541 / 0.635 / 0.588, MedGemma-4B 0.509 / 0.603 / 0.493. Full output of the scoring script is in `scores.txt`.
 
 ## Files for the baselines
 
-| Path | What it is |
-|---|---|
-| `API Judge/api_judge.py` | DeepSeek API judge with caching, retries and cost logging |
-| `open_judges/open_judge.py` | Open-weight judges (Hugging Face models) with plain, few-shot and chain-of-thought prompts; resumable |
-| `open_judges/shard_run.py` | Runs `open_judge.py` on every Nth test row, to split one run across two GPUs |
-| `open_judges/notebooks/` | Colab and Kaggle notebooks that produced the open-judge results (table below) |
-| `score_preds.py` | Rescores saved prediction files without rerunning any model |
-| `results/preds_*.parquet` | Test-split predictions of each baseline (`completion_id`, `criterion`, `p_met`) |
-| `results/test_deepseek/`, `results/pilot_val_100/` | DeepSeek run logs (`predictions.csv`, `cost_log.csv`) |
-| `scores.txt` | Output of `score_preds.py` for the four prediction files |
-| `submission_files/other.txt` | How the resumed multi-session runs were put together |
+| Path                                               | What it is                                                                                            |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `API Judge/api_judge.py`                           | DeepSeek API judge with caching, retries and cost logging                                             |
+| `open_judges/open_judge.py`                        | Open-weight judges (Hugging Face models) with plain, few-shot and chain-of-thought prompts; resumable |
+| `open_judges/shard_run.py`                         | Runs `open_judge.py` on every Nth test row, to split one run across two GPUs                          |
+| `open_judges/notebooks/`                           | Colab and Kaggle notebooks that produced the open-judge results (table below)                         |
+| `score_preds.py`                                   | Rescores saved prediction files without rerunning any model                                           |
+| `results/preds_*.parquet`                          | Test-split predictions of each baseline (`completion_id`, `criterion`, `p_met`)                       |
+| `results/test_deepseek/`, `results/pilot_val_100/` | DeepSeek run logs (`predictions.csv`, `cost_log.csv`)                                                 |
+| `scores.txt`                                       | Output of `score_preds.py` for the four prediction files                                              |
+| `submission_files/other.txt`                       | How the resumed multi-session runs were put together                                                  |
 
 ## Running the baselines
 
@@ -315,17 +315,17 @@ The commands (DeepSeek, validation and test runs for the open-weight judges, mer
 
 The open-judge runs were done on Colab and Kaggle (Tesla T4). The notebooks, with their saved outputs, are in `open_judges/notebooks/`, numbered in the order of the work. Runs that did not fit in one session were resumed from the saved `rows.jsonl`; see `submission_files/other.txt`. The DeepSeek judge was run as a script, not in a notebook.
 
-| Notebook | Contents |
-|---|---|
-| `01_qwen3-1.7b_val_and_test_colab` | Qwen3-1.7B: validation with three prompts, full test run |
-| `02_qwen3-8b_val_and_test_session1_colab` | Qwen3-8B: validation with three prompts, first part of the test run |
-| `03_qwen3-8b_fewshot_test_session2_kaggle` | Qwen3-8B test run, resumed |
-| `04_qwen3-8b_fewshot_test_session3_kaggle` | Qwen3-8B test run, finished |
-| `05_medgemma-4b_val_plain_cot_kaggle` | MedGemma validation, plain and chain-of-thought |
-| `06_medgemma-4b_val_fewshot_kaggle` | MedGemma validation, few-shot |
-| `07_medgemma-4b_fewshot_test_session1_kaggle` | MedGemma test run on two GPUs (shards), session 1 |
-| `08_medgemma-4b_fewshot_test_session2_kaggle` | MedGemma test run, session 2 |
-| `09_medgemma-4b_fewshot_test_session3_kaggle` | MedGemma test run, session 3, merge and scoring |
+| Notebook                                      | Contents                                                            |
+| --------------------------------------------- | ------------------------------------------------------------------- |
+| `01_qwen3-1.7b_val_and_test_colab`            | Qwen3-1.7B: validation with three prompts, full test run            |
+| `02_qwen3-8b_val_and_test_session1_colab`     | Qwen3-8B: validation with three prompts, first part of the test run |
+| `03_qwen3-8b_fewshot_test_session2_kaggle`    | Qwen3-8B test run, resumed                                          |
+| `04_qwen3-8b_fewshot_test_session3_kaggle`    | Qwen3-8B test run, finished                                         |
+| `05_medgemma-4b_val_plain_cot_kaggle`         | MedGemma validation, plain and chain-of-thought                     |
+| `06_medgemma-4b_val_fewshot_kaggle`           | MedGemma validation, few-shot                                       |
+| `07_medgemma-4b_fewshot_test_session1_kaggle` | MedGemma test run on two GPUs (shards), session 1                   |
+| `08_medgemma-4b_fewshot_test_session2_kaggle` | MedGemma test run, session 2                                        |
+| `09_medgemma-4b_fewshot_test_session3_kaggle` | MedGemma test run, session 3, merge and scoring                     |
 
 ---
 
@@ -339,37 +339,38 @@ The open-judge runs were done on Colab and Kaggle (Tesla T4). The notebooks, wit
 
 ## How the model works
 
-**Input Format:** ```[CLS] criterion [SEP] Completion [SEP] conversation [SEP]```
+**Input Format:** `[CLS] criterion [SEP] Completion [SEP] conversation [SEP]`
 
 - Due to ModernBERT's limitations the input was cut to 2048 tokens. If there is a need to drop something, the oldest conversation turns are dropped first, so the criterion and the response are never cut.
 
--  ```notebooks/encoder_lengths.ipynb``` has the token-length analysis behind the 2048 tokens choice.
+- `notebooks/encoder_lengths.ipynb` has the token-length analysis behind the 2048 tokens choice.
 
-**Output:** The output is just one number, the model's probability that the criterion is met (```p_met```).
+**Output:** The output is just one number, the model's probability that the criterion is met (`p_met`).
 
 **RQ3 - Two Training Targets:**
 
 - **Hard:** the majority vote of the physician (0 or 1).
 - **Soft:** the share of physicians who said "met",
-eg: two out of three gives 0.67. Physicians disagree on about 22.5% of rows, and this target keeps that disagreement instead of throwing it away.
+  eg: two out of three gives 0.67. Physicians disagree on about 22.5% of rows, and this target keeps that disagreement instead of throwing it away.
 - Both use the same loss which is the binary cross entropy with logits, so the target is the only difference among them.
 
 For the **threshold**, after training, the cut-off for turning `p_met` into met/not-met is chosen on the validation split, from 0.05 to 0.95 in steps of 0.05, using the same pairwise balanced F1. It is then saved in the `run.json` file and used on test and test is never used to choose it.
 
 ### Training Settings
 
-| Setting | Value |
-|---|---|
-| Learning rate | 3e-5 |
-| Warmup | 6% |
-| Epochs | 3 (best epoch kept by val F1) |
-| Batch size | 8 × 4 gradient-accumulation steps (32 effective) |
-| Max length | 2,048 |
-| Precision | fp16 mixed precision (V100) |
-| Training rows | 20,641 |
-| Seeds | 1, 2, 3 |
+| Setting       | Value                                            |
+| ------------- | ------------------------------------------------ |
+| Learning rate | 3e-5                                             |
+| Warmup        | 6%                                               |
+| Epochs        | 3 (best epoch kept by val F1)                    |
+| Batch size    | 8 × 4 gradient-accumulation steps (32 effective) |
+| Max length    | 2,048                                            |
+| Precision     | fp16 mixed precision (V100)                      |
+| Training rows | 20,641                                           |
+| Seeds         | 1, 2, 3                                          |
 
 ### Compute:
+
 - One Tesla V100-32GB on the HPC research computing cluster.
 - About 74 minutes per training run, with a peak GPU memory of about 14 GB
 
@@ -377,74 +378,73 @@ For the **threshold**, after training, the cut-off for turning `p_met` into met/
 
 Almost similar metric as the baseline table (pairwise macro F1 against each physician); the Ceiling for physicians is **0.711**
 
-| Run | Threshold (val) | macro-F1 | F1 met | F1 not met | Accuracy | Brier |
-|---|---|---|---|---|---|---|
-| hard, seed 1 | 0.85 | 0.672 | 0.864 | 0.480 | 0.785 | 0.110 |
-| hard, seed 2 | 0.90 | 0.671 | 0.848 | 0.493 | 0.767 | 0.113 |
-| hard, seed 3 | 0.85 | 0.661 | 0.866 | 0.455 | 0.785 | 0.116 |
-| **soft, seed 1** | 0.65 | **0.693** | 0.871 | 0.514 | 0.796 | 0.091 |
-| soft, seed 2 | 0.65 | 0.690 | 0.865 | 0.515 | 0.789 | 0.091 |
-| soft, seed 3 | 0.65 | 0.684 | 0.867 | 0.501 | 0.790 | 0.092 |
-| soft, no criterion (ablation) | 0.70 | 0.612 | 0.830 | 0.395 | 0.734 | 0.113 |
+| Run                           | Threshold (val) | macro-F1  | F1 met | F1 not met | Accuracy | Brier |
+| ----------------------------- | --------------- | --------- | ------ | ---------- | -------- | ----- |
+| hard, seed 1                  | 0.85            | 0.672     | 0.864  | 0.480      | 0.785    | 0.110 |
+| hard, seed 2                  | 0.90            | 0.671     | 0.848  | 0.493      | 0.767    | 0.113 |
+| hard, seed 3                  | 0.85            | 0.661     | 0.866  | 0.455      | 0.785    | 0.116 |
+| **soft, seed 1**              | 0.65            | **0.693** | 0.871  | 0.514      | 0.796    | 0.091 |
+| soft, seed 2                  | 0.65            | 0.690     | 0.865  | 0.515      | 0.789    | 0.091 |
+| soft, seed 3                  | 0.65            | 0.684     | 0.867  | 0.501      | 0.790    | 0.092 |
+| soft, no criterion (ablation) | 0.70            | 0.612     | 0.830  | 0.395      | 0.734    | 0.113 |
 
 ### summary across 3 seeds (mean ±sd):
 
-| | macro-F1 | ECE (10 bins) | Brier |
-|---|---|---|---|
+|      | macro-F1      | ECE (10 bins) | Brier |
+| ---- | ------------- | ------------- | ----- |
 | Hard | 0.668 ± 0.006 | 0.131 ± 0.004 | 0.113 |
 | Soft | 0.689 ± 0.004 | 0.039 ± 0.002 | 0.091 |
 
-### paired bootstrap, soft seed 1 against every judge 
+### paired bootstrap, soft seed 1 against every judge
 
 (2000 resamples of the 551 test conversations, 95% CI of the difference):
 
-| vs judge | Their macro-F1 | Difference | 95% CI | Significant |
-|---|---|---|---|---|
-| DeepSeek API | 0.696 | −0.003 | [−0.023, +0.015] | no |
-| Hard encoder, seed 1 | 0.672 | +0.020 | [+0.009, +0.033] | yes |
-| Qwen3-8B few-shot | 0.616 | +0.076 | [+0.056, +0.099] | yes |
-| MedGemma-4B few-shot | 0.590 | +0.103 | [+0.084, +0.123] | yes |
-| Qwen3-1.7B plain | 0.575 | +0.118 | [+0.098, +0.138] | yes |
+| vs judge             | Their macro-F1 | Difference | 95% CI           | Significant |
+| -------------------- | -------------- | ---------- | ---------------- | ----------- |
+| DeepSeek API         | 0.696          | −0.003     | [−0.023, +0.015] | no          |
+| Hard encoder, seed 1 | 0.672          | +0.020     | [+0.009, +0.033] | yes         |
+| Qwen3-8B few-shot    | 0.616          | +0.076     | [+0.056, +0.099] | yes         |
+| MedGemma-4B few-shot | 0.590          | +0.103     | [+0.084, +0.123] | yes         |
+| Qwen3-1.7B plain     | 0.575          | +0.118     | [+0.098, +0.138] | yes         |
 
 ## Key Takeaways:
 
 - RQ1: the 150M soft-label encoder, statistically tied with the DeepSeek API judge (F1 of 0.693 vs 0.696, CI includes 0). That is 0.018 below the physician ceiling, and it beats every open model by 0.08-0.12 (which is quite significant depending on the parameters that this was trained on)
 
-- RQ3: 
-    - Soft labels are better on every seed, +0.02 macro-F1 and better F1 on not-met (0.510 vs 0.476).
-    - They are also far better calibrated: ECE 0.039 vs 0.131, and Brier 0.091 vs 0.113
-    - The soft model also works at a cut-off near 0.5 (macro-F1 at 0.5: 0.667 vs 0.592 for hard). Hard models need extreme thresholds of 0.85-0.90.
-    - The reliability diagram:
-    ```results/encoder/figures/reliability.png```
+- RQ3:
+  - Soft labels are better on every seed, +0.02 macro-F1 and better F1 on not-met (0.510 vs 0.476).
+  - They are also far better calibrated: ECE 0.039 vs 0.131, and Brier 0.091 vs 0.113
+  - The soft model also works at a cut-off near 0.5 (macro-F1 at 0.5: 0.667 vs 0.592 for hard). Hard models need extreme thresholds of 0.85-0.90.
+  - The reliability diagram:
+    `results/encoder/figures/reliability.png`
 
-- Ablation: Removing the criterion text drops macro-F1 by 0.081. The model really reads the criterion and isn't just judging the response. 
+- Ablation: Removing the criterion text drops macro-F1 by 0.081. The model really reads the criterion and isn't just judging the response.
 
-- Cost (RQ4 -  Encoder Part)
-    - About 9.8 seconds per 1000 judgements on one V100 GPU
-    - No API calls, so healthcare data never leaks to others
-    - DeepSeek cost about $2.62 for the test split
+- Cost (RQ4 - Encoder Part)
+  - About 9.8 seconds per 1000 judgements on one V100 GPU
+  - No API calls, so healthcare data never leaks to others
+  - DeepSeek cost about $2.62 for the test split
 
 ### Caveats:
-- The encoder's threshold is tuned on val, while the baselines use a fixed 0.5. DeepSeek outputs only 0 or 1, so its threshold doesn't matter. 
+
+- The encoder's threshold is tuned on val, while the baselines use a fixed 0.5. DeepSeek outputs only 0 or 1, so its threshold doesn't matter.
 - For the open models it might, so their numbers could rise slightly with a tuned threshold.
 
 ## Files:
 
-| Path | What it is |
-|---|---|
-| `encoder/inputs.py` | Builds the packed input and handles truncation; variants `full`, `last_turn`, `no_criterion` |
-| `encoder/train.py` | Fine-tuning, val threshold choice, resumable checkpoints, `--predict` |
-| `encoder/predict.py` | Scores test with a trained run; writes predictions, metrics and inference time |
-| `eval/calibration.py` | ECE (10/15 bins) and the reliability diagram (RQ3) |
-| `eval/compare.py` | Paired bootstrap of the soft encoder against every judge |
-| `scripts/setup_cluster.sh` | One-time cluster setup (venv, data, model cache); run inside `srun` |
-| `scripts/submit.sh` | Submits a 1-GPU Slurm job (`smoke`, `train`, `predict`) |
-| `scripts/run_gpu.sh` | The Slurm job script that `submit.sh` queues |
-| `notebooks/encoder_lengths.ipynb` | Token-length analysis behind `MAX_LEN = 2048` |
-| `results/encoder/preds_encoder_*.parquet` | Test predictions per run, same columns as the baselines |
-| `results/encoder/metrics_encoder_*.json` | Test metrics, Brier score and inference timing per run |
-| `results/encoder/compare_bootstrap.csv` | Bootstrap results |
-| `results/encoder/figures/reliability.png` | Reliability diagram, hard vs soft (seed 1) |
-| `submission_files/links.txt` | Google Drive link to the 7 trained checkpoints (not in the repo, about 4 GB) |
-
-
+| Path                                      | What it is                                                                                   |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `encoder/inputs.py`                       | Builds the packed input and handles truncation; variants `full`, `last_turn`, `no_criterion` |
+| `encoder/train.py`                        | Fine-tuning, val threshold choice, resumable checkpoints, `--predict`                        |
+| `encoder/predict.py`                      | Scores test with a trained run; writes predictions, metrics and inference time               |
+| `eval/calibration.py`                     | ECE (10/15 bins) and the reliability diagram (RQ3)                                           |
+| `eval/compare.py`                         | Paired bootstrap of the soft encoder against every judge                                     |
+| `scripts/setup_cluster.sh`                | One-time cluster setup (venv, data, model cache); run inside `srun`                          |
+| `scripts/submit.sh`                       | Submits a 1-GPU Slurm job (`smoke`, `train`, `predict`)                                      |
+| `scripts/run_gpu.sh`                      | The Slurm job script that `submit.sh` queues                                                 |
+| `notebooks/encoder_lengths.ipynb`         | Token-length analysis behind `MAX_LEN = 2048`                                                |
+| `results/encoder/preds_encoder_*.parquet` | Test predictions per run, same columns as the baselines                                      |
+| `results/encoder/metrics_encoder_*.json`  | Test metrics, Brier score and inference timing per run                                       |
+| `results/encoder/compare_bootstrap.csv`   | Bootstrap results                                                                            |
+| `results/encoder/figures/reliability.png` | Reliability diagram, hard vs soft (seed 1)                                                   |
+| `submission_files/links.txt`              | Google Drive link to the 7 trained checkpoints (not in the repo, about 4 GB)                 |
