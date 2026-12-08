@@ -163,6 +163,49 @@ On Kaggle, the notebooks in `open_judges/notebooks/` are the exact cells we ran,
 
 Seven runs: hard labels with seeds 1, 2, 3; soft labels with seeds 1, 2, 3; and the soft run without the criterion text (ablation). Either download the trained checkpoints (Drive link in `submission_files/links.txt`) and score them, or train from scratch on the cluster (about 74 minutes per run on one V100). Both are described, with the exact commands, in "Running the encoder pipeline" below. Output: `results/encoder/`.
 
+## Running the encoder pipeline:
+
+1. The same data steps as the baselines: `python data/download.py`, then `python data/build_dataset.py`
+2. Training
+    - **Using trained models**
+        - Download a run folder from the Drive link in `submission_files/links.txt` into checkpoints/encoder/
+
+        - Then 
+        ```
+        python -m encoder.predict checkpoints/encoder/full_soft_s1
+        ```
+
+        - This will overwrite the matching files in `results/encoder/`. An efficient GPU is recommended, CPU will work but might slow down your computer.
+
+    - **Training Fresh**
+        ```bash
+        # once, on a compute node, not the login node
+        srun --pty /bin/bash
+        module load python/3.13.5
+        bash scripts/setup_cluster.sh
+        exit
+
+        # from the login node: this only queues jobs
+        bash scripts/submit.sh smoke                                    # quick end-to-end check first
+        bash scripts/submit.sh train --target hard --seed 1             # trains, then scores test
+        bash scripts/submit.sh train --target soft --seed 1
+        bash scripts/submit.sh train --target soft --variant no_criterion --seed 1
+        ```
+
+        - Each job runs a preflight first to catch if we are running out of GPU memory (done for local tests as well), plus a time estimate per epoch
+        -  Shortly before the time limit, training saves a checkpoint and stops. We can submit the same command again to pick it up from where we left off.
+        - Each run writes:
+        `checkpoints/encoder/<variant>_<target>_s<seed>/` (`best/` and `run.json`), and with `--predict`, the files in `results/encoder`.
+        - PS. the cluster only has Python 3.13, and `numpy<2` from requirements.txt has no 3.13 wheels.
+
+3. Evaluation:
+
+```bash
+python -m eval.calibration #ECE table and reliability.png
+python -m eval.compare # compare_bootstrap.csv
+```
+
+
 ### 5. Decoder judges (Michael)
 
 GPT-2 with LoRA adapters, trained on hard (majority-vote) and soft (vote-share) labels. On the cluster (a conda environment named `judge_env` with `requirements.txt` installed, as the job scripts expect):
@@ -404,45 +447,4 @@ Almost similar metric as the baseline table (pairwise macro F1 against each phys
 | `results/encoder/figures/reliability.png` | Reliability diagram, hard vs soft (seed 1) |
 | `submission_files/links.txt` | Google Drive link to the 7 trained checkpoints (not in the repo, about 4 GB) |
 
-## Running the encoder pipeline:
-
-1. The same data steps as the baselines: `python data/download.py`, then `python data/build_dataset.py`
-2. Training
-    - **Using trained models**
-        - Download a run folder from the Drive link in `submission_files/links.txt` into checkpoints/encoder/
-
-        - Then 
-        ```
-        python -m encoder.predict checkpoints/encoder/full_soft_s1
-        ```
-
-        - This will overwrite the matching files in `results/encoder/`. An efficient GPU is recommended, CPU will work but might slow down your computer.
-
-    - **Training Fresh**
-        ```bash
-        # once, on a compute node, not the login node
-        srun --pty /bin/bash
-        module load python/3.13.5
-        bash scripts/setup_cluster.sh
-        exit
-
-        # from the login node: this only queues jobs
-        bash scripts/submit.sh smoke                                    # quick end-to-end check first
-        bash scripts/submit.sh train --target hard --seed 1             # trains, then scores test
-        bash scripts/submit.sh train --target soft --seed 1
-        bash scripts/submit.sh train --target soft --variant no_criterion --seed 1
-        ```
-
-        - Each job runs a preflight first to catch if we are running out of GPU memory (done for local tests as well), plus a time estimate per epoch
-        -  Shortly before the time limit, training saves a checkpoint and stops. We can submit the same command again to pick it up from where we left off.
-        - Each run writes:
-        `checkpoints/encoder/<variant>_<target>_s<seed>/` (`best/` and `run.json`), and with `--predict`, the files in `results/encoder`.
-        - PS. the cluster only has Python 3.13, and `numpy<2` from requirements.txt has no 3.13 wheels.
-
-3. Evaluation:
-
-```bash
-python -m eval.calibration #ECE table and reliability.png
-python -m eval.compare # compare_bootstrap.csv
-```
 
