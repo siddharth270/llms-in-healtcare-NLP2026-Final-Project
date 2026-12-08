@@ -1,8 +1,18 @@
-"""Score a trained encoder on test and write the shared prediction file.
+"""
+This script scores the test split with a trained run at its val threshold, and saves the predictions and metrics to the results directory.
 
-Reads the run's settings and val threshold from run.json, so predict always matches train.
+Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
+Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
 
-    python -m encoder.predict checkpoints/encoder/full_hard_s1
+Usage:
+python -m encoder.predict <run_dir> [--batch-size <n>] [--device <cuda|mps|cpu>]
+
+Where <run_dir> is the path to a run directory in checkpoints/encoder.
+
+Pipeline position: This script calls eval/metrics.py and its output is used by eval/calibration.py and eval/compare.py.
+
+Output: results/encoder/preds_encoder_<run>.parquet and metrics_encoder_<run>.json
+
 """
 
 from __future__ import annotations

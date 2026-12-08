@@ -1,12 +1,24 @@
 """
-Fine-tune a long context encoder as a met/not-met judge.
+Fine-tuning a long context encoder as a met/not-met judge.
 
+Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
+Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
+
+Usage: 
 python -m encoder.train --target hard --variant full --seed 1
+python -m encoder.train --target soft --variant full --seed 1
 
-Safe to rerun with the same arguments: a finished run (run.json present) exits at once,
-and an unfinished one resumes from its last checkpoint. Set JOB_STOP_AT (unix seconds) to
-make training save and exit with code 3 before a Slurm time limit; scripts/run_gpu.sh does
-this and resubmits the job.
+Output: checkpoints/encoder/<variant>_<target>_s<seed>/best/ and run.json
+
+Arguments for prediction can be passed as: python -m encoder.train --target hard --variant full --seed 1 --predict
+
+The first run is for the hard label target, the second for the soft label target.
+The two runs are independent, and the best checkpoints are saved in separate directories.
+The training loop is a standard PyTorch fine-tuning loop, with gradient accumulation and mixed precision.
+The model is evaluated on the validation split after each epoch, and the best checkpoint is saved.
+The training can be resumed from a checkpoint if interrupted, and the best checkpoint is saved in the "best" subdirectory of the run directory. 
+
+Pipeline position: This script uses encoder/inputs.py and its output feeds the encoder/predict.py
 """
 
 from __future__ import annotations
