@@ -31,6 +31,7 @@ ENCODER_RESULTS = RESULTS / "encoder"                           # encoder predic
 
 
 def reliability_bins(probs, soft_labels, n_bins=10):
+   
     """Compute reliability bins for calibration evaluation.
 
     Args:
@@ -76,12 +77,16 @@ def ece(probs, soft_labels, n_bins=10):
 
 
 def load_preds(path, test):
+   
     """p_met aligned to test's row order, matched on keys rather than trusting file order."""
+   
     keys = ["completion_id", "criterion"]
     preds = pd.read_parquet(path)
     merged = test[keys].astype(str).merge(preds[keys + ["p_met"]], on=keys, how="left")
+    
     if len(merged) != len(test) or merged.p_met.isna().any():
         raise ValueError(f"{path} does not line up with the test rows")
+    
     return merged.p_met.to_numpy()
 
 
@@ -113,6 +118,7 @@ def main():
     # reliability diagram: seed 1 of each target
     fig, ax = plt.subplots(figsize=(5, 5))
     ax.plot([0, 1], [0, 1], linestyle="--", color="grey", label="perfect calibration")
+    
     for run in ("full_hard_s1", "full_soft_s1"):
         if run not in probs:
             continue

@@ -61,10 +61,12 @@ class FastF1:
     """
 
     def __init__(self, binary_labels):
+        
         self.n_met = np.array([sum(map(bool, labels)) for labels in binary_labels], dtype=float)
         self.n_not = np.array([len(labels) for labels in binary_labels], dtype=float) - self.n_met
 
     def __call__(self, decision, idx=None):
+       
         d = decision if idx is None else decision[idx]
         met = self.n_met if idx is None else self.n_met[idx]
         neg = self.n_not if idx is None else self.n_not[idx]
@@ -76,6 +78,7 @@ class FastF1:
 
 
 def main() -> None:
+    
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=0)

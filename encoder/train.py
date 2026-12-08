@@ -47,16 +47,16 @@ from eval.metrics import pairwise_f1_balanced
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = ROOT / "results" / "encoder"      # test predictions and metrics, written by predict.py
 THRESHOLDS = [round(t, 2) for t in np.arange(0.05, 0.96, 0.05)]
-EXIT_RESUME = 3   # run_gpu.sh resubmits on this code
+EXIT_RESUME = 3 # exit code meaning "stopped ealy checkpoint saved"
 
 # arguments that change the optimisation; resuming with different values would silently mix runs
-RESUME_KEYS = ("model", "target", "variant", "max_len", "lr", "epochs", "batch_size",
-               "grad_accum", "warmup", "neg_weight", "seed", "limit")
+RESUME_KEYS = ("model", "target", "variant", "max_len", "lr", "epochs", "batch_size", "grad_accum", "warmup", "neg_weight", "seed", "limit")
 
 
 def parse_args(argv=None) -> argparse.Namespace:
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    
     ap.add_argument("--model", default="answerdotai/ModernBERT-base")
     ap.add_argument("--target", choices=("hard", "soft"), default="hard")
     ap.add_argument("--variant", choices=VARIANTS, default="full")
@@ -80,21 +80,22 @@ def parse_args(argv=None) -> argparse.Namespace:
 
 
 def pick_device(name: str | None = None) -> torch.device:
+
     if name:
         return torch.device(name)
+    
     if torch.cuda.is_available():
         return torch.device("cuda")
+    
     if torch.backends.mps.is_available():
         return torch.device("mps")
+    
+    
     return torch.device("cpu")
 
 
 def amp_dtype(device: torch.device) -> torch.dtype | None:
-    """bf16 on Ampere or newer (A100/H100/L40), fp16 on V100/P100, None off CUDA.
 
-    Checks compute capability rather than torch.cuda.is_bf16_supported(), which also
-    returns True for slow emulated bf16 on a V100.
-    """
     if device.type != "cuda":
         return None
     return torch.bfloat16 if torch.cuda.get_device_capability(device)[0] >= 8 else torch.float16
@@ -181,12 +182,12 @@ def sync(device: torch.device) -> None:
 
 
 def preflight(model, train_ids, val_ids, args, pad_id, device, amp, scaler) -> float:
-    """Run the worst-case train and eval batches before training starts.
 
-    Out-of-memory then fails in the first minute rather than hours in. Returns an
-    upper-bound estimate of seconds per epoch, from the time of a full-length batch.
     """
-    # a synthetic full-length batch: the true worst case even when --limit drops the long rows
+    Run a few forward/backward passes on a small random batch to check and measure time.
+    This is a sanity check for out-of-memory errors, so that the cluster is not left idle.
+    """
+
     vocab = model.config.vocab_size
     x = torch.randint(10, vocab, (args.batch_size, args.max_len))
     m = torch.ones_like(x)
@@ -224,8 +225,12 @@ def preflight(model, train_ids, val_ids, args, pad_id, device, amp, scaler) -> f
 
 
 def save_resume(path: Path, model, opt, sched, scaler, state: dict) -> None:
-    """Write everything needed to continue, atomically: a kill mid-write keeps the old file."""
+    """Checkpoint Mechanism:
+    Write everything needed to continue, atomically: a kill mid-write keeps the old file
+    """
+    
     tmp = path.with_suffix(".tmp")
+   
     torch.save({
         **state,
         "model": model.state_dict(),
@@ -241,20 +246,31 @@ def save_resume(path: Path, model, opt, sched, scaler, state: dict) -> None:
 
 
 def load_resume(path: Path, model, opt, sched, scaler, args, device) -> dict:
+    """
+    Load a resume checkpoint, checking that the run settings match. 
+    The optimizer and scheduler states are large, so the resume checkpoint is ~1.8 GB.
+    """
     ck = torch.load(path, map_location=device, weights_only=False)
     saved = ck["args"]
     diff = {k: (saved.get(k), getattr(args, k)) for k in RESUME_KEYS if saved.get(k) != getattr(args, k)}
+    
     if diff:
         sys.exit(f"{path} was saved with different settings {diff}. Use --fresh to start over, "
                  "or --out to write elsewhere.")
+    
+    
     model.load_state_dict(ck["model"])
     opt.load_state_dict(ck["opt"])
     sched.load_state_dict(ck["sched"])
+    
     scaler.load_state_dict(ck["scaler"])
     rng = ck["rng"]
+    
+    
     random.setstate(rng["python"])
     np.random.set_state(rng["numpy"])
     torch.set_rng_state(rng["torch"].cpu())
+    
     if rng["cuda"] is not None and torch.cuda.is_available():
         torch.cuda.set_rng_state_all([s.cpu() for s in rng["cuda"]])
     print(f"resumed from epoch {ck['epoch']} batch {ck['k']} (step {ck['step']})", flush=True)
@@ -262,6 +278,7 @@ def load_resume(path: Path, model, opt, sched, scaler, args, device) -> dict:
 
 
 def main(argv=None) -> None:
+
     args = parse_args(argv)
     out = args.out or ROOT / "checkpoints" / "encoder" / f"{args.variant}_{args.target}_s{args.seed}"
     out.mkdir(parents=True, exist_ok=True)
@@ -281,6 +298,7 @@ def main(argv=None) -> None:
 
     dtype = amp_dtype(device)
     amp = (lambda: torch.autocast("cuda", dtype=dtype)) if dtype else contextlib.nullcontext
+   
     # fp16 needs loss scaling or small gradients round to zero; bf16 and fp32 do not
     scaler = torch.amp.GradScaler("cuda", enabled=dtype == torch.float16)
 
@@ -327,12 +345,13 @@ def main(argv=None) -> None:
                 "best": best, "history": history, "step": step,
                 "train_seconds": train_seconds + time.time() - t0}
 
-    # Training Loop
+    # The main training Loop
 
     model.train()       # from_pretrained returns the model in eval mode
     t0 = last_save = time.time()
 
     for epoch in range(start_epoch, args.epochs + 1):
+        
         if epoch == start_epoch and saved_order is not None:
             order, k0 = saved_order, start_k
         else:
@@ -340,6 +359,7 @@ def main(argv=None) -> None:
         rest = batches(train_ids, order[k0 * args.batch_size:], args.batch_size, tok.pad_token_id)
 
         for k, (idx, x, m) in enumerate(rest, k0 + 1):
+            
             with amp():
                 logits = model(input_ids=x.to(device), attention_mask=m.to(device)).logits.squeeze(-1)
             target = y[idx].to(device)
@@ -352,6 +372,7 @@ def main(argv=None) -> None:
             running += loss.item()
 
             if k % args.grad_accum == 0 or k == n_batches:
+
                 scaler.unscale_(opt)                 # so clipping sees the real gradient size
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 scaler.step(opt)
@@ -359,22 +380,24 @@ def main(argv=None) -> None:
                 sched.step()
                 opt.zero_grad(set_to_none=True)
                 step += 1
+
                 if step % 50 == 0:
                     print(f"epoch {epoch}  step {step}/{total_steps}  loss {running / k:.4f}", flush=True)
 
                 # only at optimizer-step boundaries, so no half-accumulated gradient is lost
                 now = time.time()
+
                 if k < n_batches and (now >= stop_at or now - last_save >= 60 * args.save_every_min):
                     save_resume(resume_path, model, opt, sched, scaler, state(epoch, k, order, running))
                     last_save = now
                     if now >= stop_at:
-                        print("near the job time limit, exiting for resubmission", flush=True)
+                        print("near the job time limit", flush=True)
                         sys.exit(EXIT_RESUME)
 
+        
         probs = predict_probs(model, val_ids, args.batch_size * 2, tok.pad_token_id, device, amp)
         t, f1_t, f1_05 = best_threshold_f1(probs, val.binary_labels)
-        history.append({"epoch": epoch, "train_loss": running / n_batches,
-                        "val_f1": f1_t, "val_threshold": t, "val_f1_at_0.5": f1_05})
+        history.append({"epoch": epoch, "train_loss": running / n_batches, "val_f1": f1_t, "val_threshold": t, "val_f1_at_0.5": f1_05})
         print(history[-1], flush=True)
 
         if f1_t > best["val_f1"]:
@@ -386,7 +409,7 @@ def main(argv=None) -> None:
             save_resume(resume_path, model, opt, sched, scaler, state(epoch + 1, 0, None, 0.0))
             last_save = time.time()
             if last_save >= stop_at:
-                print("near the job time limit, exiting for resubmission", flush=True)
+                print("near the job time limit", flush=True)
                 sys.exit(EXIT_RESUME)
 
     run = {
@@ -401,7 +424,9 @@ def main(argv=None) -> None:
         "peak_gpu_gb": torch.cuda.max_memory_allocated() / 1e9 if device.type == "cuda" else None,
         "train_rows": len(train_ids),
     }
+
     (out / "run.json").write_text(json.dumps(run, indent=2))
+    
     resume_path.unlink(missing_ok=True)         # ~1.8 GB of optimizer state, no longer needed
     print(f"\nbest epoch {best['epoch']}  val F1 {best['val_f1']:.3f} @ {best['val_threshold']}  -> {out}")
 

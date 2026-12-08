@@ -36,8 +36,10 @@ from eval.metrics import evaluate, format_report
 
 
 def run_predict(run_dir: Path, batch_size: int = 16, device_name: str | None = None) -> None:
+    
     if not (run_dir / "run.json").exists():
         sys.exit(f"{run_dir}/run.json not found: training has not finished for this run.")
+    
     run = json.loads((run_dir / "run.json").read_text())
     cfg, threshold = run["args"], run["best"]["val_threshold"]
 
@@ -57,10 +59,12 @@ def run_predict(run_dir: Path, batch_size: int = 16, device_name: str | None = N
     sync(device)
     seconds = time.time() - t0
 
-    # same schema as open_judges/open_judge.py write_standard_predictions
     name = run_dir.name
+   
     out = RESULTS_DIR / f"preds_encoder_{name}.parquet"
     out.parent.mkdir(parents=True, exist_ok=True)
+    
+    
     pd.DataFrame({
         "completion_id": test.completion_id.astype(str),
         "criterion": test.criterion.astype(str),
@@ -72,9 +76,7 @@ def run_predict(run_dir: Path, batch_size: int = 16, device_name: str | None = N
         "val_threshold": threshold,
         "at_0.5": evaluate(test, probs, 0.5)["overall"],
         "at_val_threshold": evaluate(test, probs, threshold),
-        # calibration against the physician vote share, for RQ3
         "brier_vs_soft": float(np.mean((probs - test.soft_label.to_numpy()) ** 2)),
-        # cost, for RQ4
         "inference": {
             "device": device.type,
             "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
@@ -84,6 +86,7 @@ def run_predict(run_dir: Path, batch_size: int = 16, device_name: str | None = N
             "batch_size": batch_size,
         },
     }
+    
     (RESULTS_DIR / f"metrics_encoder_{name}.json").write_text(json.dumps(metrics, indent=2))
 
     print(f"test @ 0.5:  f1_bal {metrics['at_0.5']['f1_balanced']:.3f}")
@@ -93,11 +96,12 @@ def run_predict(run_dir: Path, batch_size: int = 16, device_name: str | None = N
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+   
     ap.add_argument("run_dir", type=Path)
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--device", choices=("cuda", "mps", "cpu"), default=None)
+    
     args = ap.parse_args()
     run_predict(args.run_dir, args.batch_size, args.device)
 
