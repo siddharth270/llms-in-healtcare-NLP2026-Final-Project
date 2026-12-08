@@ -35,6 +35,7 @@ NSHARDS = int(os.environ["NSHARDS"])
 _orig = oj.load_split_frame
 
 
+# Replacement for load_split_frame that keeps only this shard's rows (every NSHARDS-th test row, starting at SHARD).
 def _sliced(split, part, limit=None, sample=None, root=oj.PROJECT_ROOT):
     frame = _orig(split, part, limit, sample, root=root)
     if part == "test":

@@ -51,6 +51,7 @@ VERDICT_STEM = '"criteria_met":'
 DIRECT_PREFILL = '```json\n{\n  "explanation": "N/A",\n  ' + VERDICT_STEM
 
 
+# Reads the HealthBench grader prompt template from the simple-evals code and checks its placeholders.
 def load_grader_template(repo_path: Path) -> str:
     module_path = repo_path / "healthbench_eval.py"
     if not module_path.is_file():
@@ -82,6 +83,7 @@ def load_grader_template(repo_path: Path) -> str:
     raise ValueError(f"Could not read GRADER_TEMPLATE from {module_path}.")
 
 
+# Loads the rows for a split and part (val, test or train), checks the row count, and applies the --limit or fixed-seed --sample if given.
 def load_split_frame(
     split: str,
     part: str,
@@ -133,6 +135,7 @@ def load_split_frame(
     return frame
 
 
+# Fills the grader template with the conversation, the assistant's reply and the rubric criterion for one row.
 def make_user_prompt(template: str, row: Any) -> str:
     conversation = f"{row.conversation}\n\nassistant: {row.completion}"
     return template.replace("<<conversation>>", conversation).replace(
@@ -140,6 +143,7 @@ def make_user_prompt(template: str, row: Any) -> str:
     )
 
 
+# Writes the JSON answer (criteria_met true or false) used as the example reply in a few-shot prompt.
 def shot_answer(met: bool) -> str:
     return (
         '```json\n{\n  "explanation": "N/A",\n  "criteria_met": '
@@ -148,6 +152,7 @@ def shot_answer(met: bool) -> str:
     )
 
 
+# Picks the few-shot examples from the train split: short unanimous rows, balanced between met and not met, in a seeded random order.
 def select_shots(train: pd.DataFrame, k: int, seed: int, max_chars: int) -> pd.DataFrame:
     if k < 2:
         raise ValueError("--shots must be at least 2 (one met, one not met).")
@@ -162,6 +167,7 @@ def select_shots(train: pd.DataFrame, k: int, seed: int, max_chars: int) -> pd.D
     return picked.sample(frac=1, random_state=seed)
 
 
+# Builds the chat messages for one row; for few-shot it adds the example question/answer pairs before the real question.
 def build_messages(template: str, row: Any, kind: str, shots: pd.DataFrame | None) -> list[dict[str, str]]:
     messages: list[dict[str, str]] = []
     if kind == "fewshot":
@@ -174,6 +180,7 @@ def build_messages(template: str, row: Any, kind: str, shots: pd.DataFrame | Non
     return messages
 
 
+# For chain-of-thought runs, cuts the model's reasoning at the verdict stem, closing the text if it was cut off or falling back to a direct prefill.
 def verdict_prefix_from_generation(gen: str) -> tuple[str, bool, bool]:
     text = gen.lstrip()
     i = text.find(VERDICT_STEM)
@@ -184,6 +191,7 @@ def verdict_prefix_from_generation(gen: str) -> tuple[str, bool, bool]:
     return DIRECT_PREFILL, True, True
 
 
+# Scores a batch of rows: optionally generates reasoning (cot), then reads the probability of true vs false at the verdict token.
 def judge_chunk(rows: list[Any], scorer: Any, kind: str, template: str,
                 shots: pd.DataFrame | None, max_new_tokens: int) -> list[dict[str, Any]]:
     messages = [build_messages(template, row, kind, shots) for row in rows]
@@ -206,7 +214,9 @@ def judge_chunk(rows: list[Any], scorer: Any, kind: str, template: str,
     ]
 
 
+# Loads a Hugging Face model and turns it into a judge by reading the true/false token probabilities.
 class HFScorer:
+    # Loads the tokenizer and model (chosen precision, optional 4-bit/8-bit) and finds the token ids for true and false.
     def __init__(self, model_id: str, dtype: str, quantize: str, batch_size: int):
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -241,6 +251,7 @@ class HFScorer:
 
         stem = self.tok(VERDICT_STEM, add_special_tokens=False)["input_ids"]
 
+        # Returns the token id that starts the given word right after the verdict stem.
         def first_new_token(word: str) -> int:
             full = self.tok(f"{VERDICT_STEM} {word}", add_special_tokens=False)["input_ids"]
             if full[: len(stem)] != stem or len(full) <= len(stem):
@@ -251,6 +262,7 @@ class HFScorer:
         if self.true_id == self.false_id:
             raise RuntimeError("'true' and 'false' map to the same token.")
 
+    # Loads the model, trying the text-only class first and the image-text class as a fallback (needed for MedGemma).
     @staticmethod
     def _load(model_id, auto_cls, kwargs, dtype):
         attempts = ({"dtype": dtype}, {"torch_dtype": dtype})
@@ -269,18 +281,21 @@ class HFScorer:
                 last = exc
         raise RuntimeError(f"Could not load {model_id}: {last}")
 
+    # Applies the chat template (thinking off) and appends the prefill text to form the full prompt.
     def render(self, messages: list[dict[str, str]], prefill: str) -> str:
         text = self.tok.apply_chat_template(
             messages, tokenize=False, add_generation_prompt=True, enable_thinking=False
         )
         return text + prefill
 
+    # Yields prompts in batches sorted by length, with their original positions.
     def _batches(self, prompts: list[str]):
         order = sorted(range(len(prompts)), key=lambda i: len(prompts[i]))
         for s in range(0, len(order), self.batch_size):
             idx = order[s : s + self.batch_size]
             yield idx, [prompts[i] for i in idx]
 
+    # Runs a batch; if the GPU runs out of memory, splits the batch in half and retries.
     def _with_oom_backoff(self, fn, batch: list[str]):
         try:
             return fn(batch)
@@ -291,6 +306,7 @@ class HFScorer:
             mid = len(batch) // 2
             return self._with_oom_backoff(fn, batch[:mid]) + self._with_oom_backoff(fn, batch[mid:])
 
+    # Runs one batch through the model and returns p_met (sigmoid of the true-minus-false logit) and the probability mass on those two tokens.
     def _score_batch(self, batch: list[str]) -> list[tuple[float, float]]:
         torch = self.torch
         enc = self.tok(batch, return_tensors="pt", padding=True, add_special_tokens=False)
@@ -310,6 +326,7 @@ class HFScorer:
         mass = torch.exp(torch.logsumexp(pair, dim=-1) - torch.logsumexp(logits, dim=-1))
         return list(zip(p_met.tolist(), mass.tolist()))
 
+    # Scores all prompts in batches and returns (p_met, mass) in the original order.
     def score(self, prompts: list[str]) -> list[tuple[float, float]]:
         results: list[Any] = [None] * len(prompts)
         for idx, batch in self._batches(prompts):
@@ -317,6 +334,7 @@ class HFScorer:
                 results[i] = r
         return results
 
+    # Generates text for one batch with greedy decoding.
     def _generate_batch(self, batch: list[str], max_new_tokens: int) -> list[str]:
         torch = self.torch
         enc = self.tok(batch, return_tensors="pt", padding=True, add_special_tokens=False)
@@ -328,6 +346,7 @@ class HFScorer:
             )
         return self.tok.batch_decode(out[:, enc["input_ids"].shape[1]:], skip_special_tokens=True)
 
+    # Generates text for all prompts in batches and returns it in the original order.
     def generate(self, prompts: list[str], max_new_tokens: int) -> list[str]:
         results: list[Any] = [None] * len(prompts)
         for idx, batch in self._batches(prompts):
@@ -336,16 +355,19 @@ class HFScorer:
                 results[i] = r
         return results
 
+    # Returns the peak GPU memory used in GB, or None if there is no GPU.
     def peak_gb(self) -> float | None:
         if self.torch.cuda.is_available():
             return self.torch.cuda.max_memory_allocated() / 1e9
         return None
 
 
+# Turns a Hugging Face model id into a short file-name-safe tag.
 def model_tag(model_id: str) -> str:
     return re.sub(r"[^a-z0-9.\-]+", "-", model_id.split("/")[-1].lower()).strip("-")
 
 
+# Writes the standard predictions parquet for the full test split and runs the format checks (4,438 rows, p_met in [0, 1], no duplicates, not thresholded).
 def write_standard_predictions(path: Path, frame: pd.DataFrame, p_met: list[float]) -> None:
     preds = pd.DataFrame({
         "completion_id": frame["completion_id"].astype(str).to_numpy(),
@@ -370,12 +392,14 @@ def write_standard_predictions(path: Path, frame: pd.DataFrame, p_met: list[floa
         raise RuntimeError("Standard prediction parquet validation failed.")
 
 
+# Returns the run settings that must match for a run to be resumed.
 def config_signature(cfg: dict[str, Any]) -> str:
     keys = ("model", "prompt", "split", "part", "limit", "sample", "shots",
             "max_new_tokens", "dtype", "quantize", "template_sha")
     return json.dumps({k: cfg.get(k) for k in keys}, sort_keys=True, ensure_ascii=False)
 
 
+# Reads rows.jsonl and returns the rows already finished, so an interrupted run can resume.
 def read_done(rows_path: Path) -> dict[int, dict[str, Any]]:
     done: dict[int, dict[str, Any]] = {}
     if rows_path.is_file():
@@ -386,6 +410,7 @@ def read_done(rows_path: Path) -> dict[int, dict[str, Any]]:
     return done
 
 
+# Defines the command-line options for the open-weight judges.
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Open-weight LLM judges for HealthBench.")
     p.add_argument("--model", required=True, help="Hugging Face model id, e.g. Qwen/Qwen3-1.7B")
@@ -408,6 +433,7 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+# Runs one judge: builds the prompts, skips rows already done, scores the rest in chunks while saving each one, then writes predictions.csv, prints a summary and, for the full test split, the standard parquet.
 def run(args: argparse.Namespace, scorer: Any = None, data_root: Path = PROJECT_ROOT) -> int:
     template = load_grader_template(args.simple_evals_path)
     template_sha = hashlib.sha256(template.encode()).hexdigest()[:12]
@@ -513,6 +539,7 @@ def run(args: argparse.Namespace, scorer: Any = None, data_root: Path = PROJECT_
     return 0
 
 
+# Command-line entry point; runs the judge and prints any error.
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:

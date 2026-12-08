@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "open_judges"))
 
 
+# Matches the predictions to the test rows by completion_id and criterion and returns p_met in test order; errors if any row is missing.
 def align(frame, preds):
     keys = ["completion_id", "criterion"]
     merged = frame[keys].astype(str).merge(preds[keys + ["p_met"]], on=keys, how="left")
@@ -36,6 +37,7 @@ def align(frame, preds):
     return merged["p_met"].tolist()
 
 
+# Scores one predictions parquet and prints the p_met summary and macro-F1 report against the physicians.
 def main(path):
     import open_judge as oj
     from eval.metrics import evaluate, format_report
