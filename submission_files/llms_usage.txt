@@ -22,3 +22,8 @@ We also used claude to navigate the cluster and write shells scripts to execute 
 
 Overall LLMs were used but we took important decisions about the project. We made sure the code produced was correct 
 (again to the best of our ability).
+
+Writing:
+-------
+
+We used AI for grammar and spelling check in final report
