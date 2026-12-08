@@ -83,7 +83,7 @@ The links to the four files are in `submission_files/links.txt`. The split file 
 
 **Do not run `data/build_splits.py` again.** It would re-roll the split and make every result incomparable. The code reads the committed file.
 
-### 3. Baselines (Aly)
+### 3. Baselines (Aly Mahmoud)
 
 **3a. DeepSeek API judge.** Put `DEEPSEEK_API_KEY=your-key` in a `.env` file in the project root (git-ignored), then:
 
