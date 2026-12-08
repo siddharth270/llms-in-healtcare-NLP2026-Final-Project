@@ -1,4 +1,4 @@
-"""Paired bootstrap: the soft-label encoder against every other judge on the test split.
+"""Paired bootstrap: the soft-label encoder and decoder against every other judge on the test split.
 
 Project: Small, Robust LLM Judges for Health Chatbots (CS 6120 NLP, Fall 2026)
 Group members: Aneesh Sai Kolukuluri, Aly Mahmoud, Siddharth Mehta, Michael O'Bannon
@@ -14,7 +14,9 @@ python -m eval.compare --n-boot 200
 Output: 
 results/encoder/compare_bootstrap.csv
 
-Pipeline position: This is the last step. It reads the encoder predictions and the other judgges results/preds_*.parquet
+Pipeline position: This is the last step. It reads the encoder predictions (results/encoder/),
+the decoder predictions (results/decoder/, val threshold from each run's results.json)
+and the other judges' results/preds_*.parquet (threshold 0.5).
 """
 
 from __future__ import annotations
@@ -29,6 +31,8 @@ from data.load import load_split
 from eval.calibration import ENCODER_RESULTS, RESULTS, load_preds
 from eval.metrics import pairwise_f1_balanced
 
+DECODER_RESULTS = RESULTS / "decoder"
+
 
 def load_judges(test):
     """(probabilities, thresholds) per judge name."""
@@ -41,7 +45,15 @@ def load_judges(test):
         # the threshold chosen on val, as in predict.py
         thresholds[name] = json.loads((ENCODER_RESULTS / f"metrics_encoder_{run}.json").read_text())["val_threshold"]
 
-    # other judges' predictions stay at the top of results/ (glob does not descend into encoder/)
+    # decoder runs: results/decoder/preds_decoder_gpt2_pretrained_full_soft_run1.parquet,
+    # with the val threshold in results/decoder_gpt2_pretrained_full_soft_run1/results.json
+    for path in sorted(DECODER_RESULTS.glob("preds_decoder_*.parquet")):
+        run_dir = RESULTS / path.stem.removeprefix("preds_")
+        name = "dec_" + path.stem.split("_full_")[-1]               # dec_soft_run1
+        judges[name] = load_preds(path, test)
+        thresholds[name] = round(json.loads((run_dir / "results.json").read_text())["threshold"], 2)
+
+    # other judges' predictions stay at the top of results/ (glob does not descend into subfolders)
     for path in sorted(RESULTS.glob("preds_*.parquet")):
         if path.stem.startswith("preds_encoder_"):
             continue
@@ -103,6 +115,10 @@ def main() -> None:
     for o in ours:
         seed = o.removeprefix("enc_soft_")
         others[o] = [n for n in others[o] if not n.startswith("enc_hard_") or n == f"enc_hard_{seed}"]
+    # the soft decoder against the other decoder runs and the baselines; the encoder pairs are already above
+    for o in [n for n in judges if n.startswith("dec_soft_")]:
+        ours.append(o)
+        others[o] = [n for n in judges if n != o and not n.startswith("enc_")]
 
     # step 2: row positions per conversation
     groups = list(test.groupby("prompt_id").indices.values())
@@ -123,8 +139,8 @@ def main() -> None:
             diffs = boot[o] - boot[other]
             lo, hi = np.percentile(diffs, [2.5, 97.5])
             rows.append({
-                "encoder": o, "judge": other,
-                "enc_f1": observed[o], "judge_f1": observed[other],
+                "model": o, "judge": other,
+                "model_f1": observed[o], "judge_f1": observed[other],
                 "diff": observed[o] - observed[other],
                 "ci_lo": lo, "ci_hi": hi,
                 "significant": not (lo <= 0 <= hi),
@@ -133,7 +149,7 @@ def main() -> None:
 
     print(f"{len(groups):,} conversations, {args.n_boot:,} resamples, judges at threshold: "
           + ", ".join(f"{n} {thresholds[n]:g}" for n in judges))
-    for o, part in table.groupby("encoder", sort=False):
+    for o, part in table.groupby("model", sort=False):
         print(f"\n{o}  (f1_bal {observed[o]:.3f} @ {thresholds[o]:g})")
         print(f"  {'judge':<26}{'f1_bal':>8}{'diff':>9}   {'95% CI':<18}{'sig':>4}")
         for r in part.sort_values("judge_f1", ascending=False).itertuples():
